@@ -31,16 +31,7 @@ You're shipping fast. AI writes your code. But who's checking the security?
 
 ## Quickstart
 
-**From PyPI (recommended):**
-```bash
-# Install from PyPI
-pip install vibeshield
-
-# Or try instantly with uvx (no install needed)
-uvx vibeshield --help
-```
-
-**Or from source (GitHub):**
+**Zero-clone install (recommended):**
 ```bash
 # Install from GitHub
 pip install git+https://github.com/arnavmanjare348-blip/vibeshield.git
@@ -136,16 +127,7 @@ Recommendations:
 
 ## Installation
 
-**Quick install (PyPI):**
-```bash
-# From PyPI (when published)
-pip install vibeshield
-
-# Or zero-clone with uvx
-uvx vibeshield --help
-```
-
-**From source (GitHub):**
+**Install from GitHub:**
 ```bash
 git clone https://github.com/arnavmanjare348-blip/vibeshield
 cd vibeshield

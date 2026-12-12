@@ -1,0 +1,25 @@
+# Secrets & local vault
+.env
+.env.*
+!.env.example
+.vibeshield/
+*.enc
+
+# Python build & cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Test & linter caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# macOS & editor files
+.DS_Store
+.vscode/
+.idea/

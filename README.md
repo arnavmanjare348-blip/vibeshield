@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/vibeshield?color=06b6d4)](https://pypi.org/project/vibeshield/)
 [![Python](https://img.shields.io/pypi/pyversions/vibeshield?color=06b6d4)](https://pypi.org/project/vibeshield/)
-[![License](https://img.shields.io/github/license/vaibhavmanjare/vibeshield?color=06b6d4)](LICENSE)
+[![License](https://img.shields.io/github/license/arnavmanjare348-blip/vibeshield?color=06b6d4)](LICENSE)
 
 ---
 
@@ -218,7 +218,7 @@ The demo app (`scripts/demo_vuln_app/`) contains:
 pip install vibeshield
 
 # Or from source
-git clone https://github.com/vaibhavmanjare/vibeshield
+git clone https://github.com/arnavmanjare348-blip/vibeshield
 cd vibeshield
 pip install -e .
 ```

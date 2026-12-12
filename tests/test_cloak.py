@@ -313,3 +313,33 @@ def test_init_project_preserves_existing_ignore_files():
         # New entries added
         assert ".env" in content
         assert ".vibeshield/" in content
+
+
+def test_auto_bootstrap_master_password(monkeypatch):
+    """Test that _get_master_password auto-generates and stores a master password when keyring is empty."""
+    from vibeshield.cloak import _get_master_password
+    import keyring
+    
+    # Remove any existing master password from keyring
+    try:
+        keyring.delete_password("vibeshield", "master")
+    except Exception:
+        pass
+    
+    # Remove env var if set
+    if "VIBESHIELD_MASTER_PASSWORD" in os.environ:
+        monkeypatch.delenv("VIBESHIELD_MASTER_PASSWORD")
+    
+    # Should auto-generate and store
+    pwd1 = _get_master_password()
+    assert isinstance(pwd1, bytes)
+    assert len(pwd1) > 20  # URL-safe base64 of 32 bytes
+    
+    # Should retrieve the same password from keyring
+    pwd2 = _get_master_password()
+    assert pwd1 == pwd2
+    
+    # Verify it's stored in keyring
+    stored = keyring.get_password("vibeshield", "master")
+    assert stored is not None
+    assert stored == pwd1.decode()

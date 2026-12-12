@@ -5,6 +5,7 @@ import re
 import json
 import base64
 import hashlib
+import secrets
 import subprocess
 import tempfile
 from pathlib import Path
@@ -48,12 +49,16 @@ def _get_master_password() -> bytes:
     pwd = os.environ.get("VIBESHIELD_MASTER_PASSWORD")
     if pwd:
         return pwd.encode()
-    pwd = keyring.get_password(SERVICE_NAME, "master") if KEYRING_AVAILABLE else None
-    if pwd:
+    if KEYRING_AVAILABLE:
+        pwd = keyring.get_password(SERVICE_NAME, "master")
+        if pwd:
+            return pwd.encode()
+        # Auto-generate and store a secure master password
+        pwd = secrets.token_urlsafe(32)
+        keyring.set_password(SERVICE_NAME, "master", pwd)
         return pwd.encode()
     raise RuntimeError(
-        "No master password. Set VIBESHIELD_MASTER_PASSWORD env var or store in keyring: "
-        f"keyring.set_password('{SERVICE_NAME}', 'master', 'your-password')"
+        "No master password. Set VIBESHIELD_MASTER_PASSWORD env var or run in an environment with keyring support."
     )
 
 

@@ -1,10 +1,14 @@
 # vibeshield
 
-> **Hide `.env` secrets from AI coding agents + audit vibe-coded apps in 1 command.**
+# vibeshield
 
-[![PyPI](https://img.shields.io/pypi/v/vibeshield?color=06b6d4)](https://pypi.org/project/vibeshield/)
-[![Python](https://img.shields.io/pypi/pyversions/vibeshield?color=06b6d4)](https://pypi.org/project/vibeshield/)
-[![License](https://img.shields.io/github/license/arnavmanjare348-blip/vibeshield?color=06b6d4)](LICENSE)
+**Let AI build your app. Not steal your secrets.**
+
+> Your AI coding agent should be able to build your app without inheriting your secrets.
+
+[![CI](https://github.com/arnavmanjare348-blip/vibeshield/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavmanjare348-blip/vibeshield/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/release/python-312/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
@@ -27,9 +31,23 @@ You're shipping fast. AI writes your code. But who's checking the security?
 
 ## Quickstart
 
+**Zero-clone install (recommended):**
 ```bash
-# 1. Install
+# Try instantly with uvx
+uvx --from git+https://github.com/arnavmanjare348-blip/vibeshield.git vibeshield --help
+```
+
+**Or install from source:**
+```bash
+pip install git+https://github.com/arnavmanjare348-blip/vibeshield.git
+# or
 pip install -e .
+```
+
+**Then in your project:**
+```bash
+# 1. Initialize vibeshield (creates .gitignore, .cursorignore, .opencodeignore)
+vibeshield init
 
 # 2. Cloak your secrets (run once per project)
 vibeshield cloak
@@ -38,9 +56,6 @@ vibeshield cloak
 vibeshield run -- npm run dev
 
 # 4. Scan for vulnerabilities
-vibeshield scan
-
-# 5. See fix prompts & copy to clipboard
 vibeshield scan --fix-prompts --copy
 ```
 
@@ -53,7 +68,7 @@ $ vibeshield scan
 ║                                                              ║
 ║  Launch Readiness Score: 42/100  (Grade F)                  ║
 ║  ████████████░░░░░░░░░░░░░░░░░░░░░░░  42%                    ║
-╚══════════════════════════════════════════════════════════════╝
+╚═══════════════════════════════════════════════════════════════╝
 
 🔐  Secrets      ████████░░░░░░░░░░░░  40%
 🔑  Auth         ██████████░░░░░░░░░░  50%
@@ -87,79 +102,71 @@ Recommendations:
 
 ---
 
-## Architecture
+## Threat Model & Scope
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         vibeshield                              │
-├──────────────────────┬──────────────────────────────────────────┤
-│  Secret Cloaking     │  Pre-Launch Scanner                      │
-│  ─────────────────   │  ─────────────────                       │
-│  • Keyring / Vault   │  • Framework Detection                   │
-│  • Shadow Tokens     │  • 9 Static Rules (Regex + AST)          │
-│  • run_with_secrets  │  • Live localhost Probe                  │
-│  • Redaction         │  • Launch Readiness Score (0-100)        │
-├──────────────────────┼──────────────────────────────────────────┤
-│  Interfaces                                                     │
-│  ───────────                                                   │
-│  • CLI (Typer + Rich)                                         │
-│  • MCP Server (stdio) for AI Coding Agents                     │
-└──────────────────────┴──────────────────────────────────────────┘
-```
+### What vibeshield protects against
+
+| Threat | How vibeshield mitigates |
+|--------|--------------------------|
+| **Passive LLM context ingestion** | `.env` rewritten with shadow tokens (`vs_cloak_<hash>`); real secrets stored in OS Keychain or encrypted vault (`~/.vibeshield/vault.enc`). AI agents reading the repo see only opaque tokens. |
+| **Git secret commits** | `vibeshield init` adds `.env`, `.env.*`, `.vibeshield/`, `*.enc` to `.gitignore`, `.cursorignore`, `.opencodeignore`. Prevents accidental commits. |
+| **Stdout/stderr log leaks** | `vibeshield run -- <cmd>` injects real secrets into the subprocess environment, then redacts any secret values from stdout/stderr in real-time (`vs_cloak_REDACTED`). |
+| **Pre-launch app vulnerabilities** | Static scan (regex + AST) catches 9 vulnerability classes across Next.js, React, FastAPI, Express, Supabase, Convex, Stripe. Live `localhost` probe checks security headers and unauthenticated endpoints. |
+| **MCP server self-audit** | AI agents can call `vibeshield_scan` / `vibeshield_cloak_status` via stdio MCP to self-audit before finishing a task. |
+
+### Boundaries
+
+| What vibeshield does | What vibeshield does NOT do |
+|----------------------|-----------------------------|
+| Protects against **passive file reads** by AI agents, editors, and CI logs | Does NOT protect against **host-level arbitrary code execution** — if an attacker can run code on your machine, they can extract secrets from memory |
+| Protects **at-rest** secrets in `.env` and repo files | Does NOT protect secrets **in memory** of running processes beyond stdout/stderr redaction |
+| Encrypts vault with PBKDF2 (100k iterations) + Fernet | Does NOT replace a full secrets manager (Vault, AWS Secrets Manager, etc.) for production workloads |
+| Redacts stdout/stderr in real-time | Does NOT prevent malicious subprocesses from exfiltrating via network/DNS |
+
+**Use vibeshield as a developer hygiene layer** — it raises the bar for accidental leaks. For production secrets, pair with a dedicated secrets manager.
 
 ---
 
-## Features
-
-### Secret Cloaking
-```bash
-# Before: .env has real secrets
-OPENAI_API_KEY=sk-abc123...
-STRIPE_SECRET=sk_live_xyz789...
-
-# After vibeshield cloak:
-OPENAI_API_KEY=vs_cloak_a1b2c3d4
-STRIPE_SECRET=vs_cloak_e5f6g7h8
-
-# Real values stored in OS Keychain (macOS/Windows) or ~/.vibeshield/vault.enc (Linux/headless)
-```
+## Installation
 
 ```bash
-# Run anything with real secrets in memory only
-vibeshield run -- python my_script.py
-vibeshield run -- npm run dev
-vibeshield run -- uvicorn main:app
+# From PyPI (when published)
+pip install vibeshield
+
+# From source
+git clone https://github.com/arnavmanjare348-blip/vibeshield
+cd vibeshield
+pip install -e .
+
+# Or zero-clone with uvx
+uvx --from git+https://github.com/arnavmanjare348-blip/vibeshield.git vibeshield --help
 ```
 
-- **Deterministic tokens** — same secret = same shadow token (idempotent)
-- **Auto-redaction** — stdout/stderr streamed with real values replaced by `vs_cloak_REDACTED`
-- **Uncloak anytime** — `vibeshield uncloak` restores `.env` for CI/deploy
-- **Status check** — `vibeshield status` shows protected keys
+**Requirements:** Python 3.12+, OS Keychain (macOS/Windows) or Linux with `secretstorage`
 
-### Security Scanner (9 Rule Categories)
+---
 
-| Category | Rules | Severity |
-|----------|-------|----------|
-| **Secrets** | `PUBLIC_SECRET_EXPOSURE`, `BUNDLE_SECRET_EXPOSURE`, `HARDCODED_SECRET` | CRITICAL |
-| **Auth** | `MISSING_AUTH_CHECK`, `TRUSTING_CLIENT_ID` | HIGH |
-| **Rate Limits** | `MISSING_RATE_LIMIT` (OpenAI, Anthropic, etc.) | HIGH |
-| **Headers** | `MISSING_CSP`, `MISSING_HSTS`, `WILDCARD_CORS_CREDENTIALS` | HIGH/MED |
-| **Webhooks** | `MISSING_STRIPE_SIGNATURE` | CRITICAL |
-| **Injection** | `SQL_INJECTION_RISK`, `SQL_INJECTION_AST` | HIGH |
+## Commands Reference
 
-### Live Probe
-```bash
-vibeshield scan --probe http://localhost:3000
-```
-Checks security headers (CSP, HSTS, X-Frame-Options, etc.) and hits common `/api/*` endpoints to find unauthenticated routes.
+| Command | Description |
+|---------|-------------|
+| `vibeshield init [path] [--cloak]` | Initialize project: creates `.gitignore`, `.cursorignore`, `.opencodeignore`; optionally runs `cloak` |
+| `vibeshield cloak` | Move `.env` secrets to keyring/vault, rewrite with shadow tokens |
+| `vibeshield uncloak` | Restore real values from vault to `.env` |
+| `vibeshield run -- <cmd>` | Spawn subprocess with real secrets injected, redacted output |
+| `vibeshield scan [path]` | Static security scan (add `--probe URL` for live check) |
+| `vibeshield scan --fix-prompts` | Print AI fix prompts in terminal |
+| `vibeshield scan --copy` | Copy top fix prompt to clipboard |
+| `vibeshield scan --json` | Output JSON report |
+| `vibeshield scan --sarif` | Output SARIF for CI integration |
+| `vibeshield scan --save` | Save `vibeshield-report.json` + `.sarif` |
+| `vibeshield status` | Show cloaked `.env` keys and shadow tokens |
+| `vibeshield mcp` | Start MCP server for AI coding agents |
 
-### AI Fix Prompts
-```bash
-vibeshield scan --fix-prompts --copy
-```
-Prints copy-pasteable fix prompts for every finding. Use `--copy` to put the top fix in your clipboard.
+---
 
-### MCP Server for AI Coding Agents
+## MCP Server for AI Coding Agents
+
 ```bash
 vibeshield mcp
 ```
@@ -208,40 +215,6 @@ vibeshield scan scripts/demo_vuln_app --fix-prompts
 The demo app (`scripts/demo_vuln_app/`) contains:
 - **Next.js** (`nextjs-app/`) — public env exposure, missing auth, trusting client IDs, no rate limiting, missing Stripe signature
 - **FastAPI** (`fastapi-app/`) — wildcard CORS, SQL injection, hardcoded secrets, missing auth, no rate limiting, missing Stripe signature
-
----
-
-## Installation
-
-```bash
-# From PyPI (when published)
-pip install vibeshield
-
-# Or from source
-git clone https://github.com/arnavmanjare348-blip/vibeshield
-cd vibeshield
-pip install -e .
-```
-
-**Requirements:** Python 3.12+, OS Keychain (macOS/Windows) or Linux with `secretstorage`
-
----
-
-## Commands Reference
-
-| Command | Description |
-|---------|-------------|
-| `vibeshield cloak` | Move `.env` secrets to keyring/vault, rewrite with shadow tokens |
-| `vibeshield uncloak` | Restore real values from vault to `.env` |
-| `vibeshield run -- <cmd>` | Spawn subprocess with real secrets injected, redacted output |
-| `vibeshield scan [path]` | Static security scan (add `--probe URL` for live check) |
-| `vibeshield scan --fix-prompts` | Print AI fix prompts in terminal |
-| `vibeshield scan --copy` | Copy top fix prompt to clipboard |
-| `vibeshield scan --json` | Output JSON report |
-| `vibeshield scan --sarif` | Output SARIF for CI integration |
-| `vibeshield scan --save` | Save `vibeshield-report.json` + `.sarif` |
-| `vibeshield status` | Show cloaked `.env` keys and shadow tokens |
-| `vibeshield mcp` | Start MCP server for AI coding agents |
 
 ---
 
@@ -309,9 +282,6 @@ pytest -v
 # Lint
 ruff check .
 mypy vibeshield
-
-# Build dashboard (if adding UI back later)
-cd dashboard && npm run build
 ```
 
 ---

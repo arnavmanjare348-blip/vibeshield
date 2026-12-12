@@ -11,6 +11,7 @@ from vibeshield.cloak import (
     uncloak_env,
     run_with_secrets,
     list_cloaked,
+    init_project,
     _generate_shadow_token,
     _hash_token,
     _parse_env_file,
@@ -231,3 +232,84 @@ def test_cloak_handles_special_chars(temp_env):
     uncloak_env(str(temp_env))
     content = temp_env.read_text()
     assert "special!@#$%^&*()_+-=[]{}|;:,.<>?" in content
+
+
+def test_init_project_creates_ignore_files():
+    """init_project creates .gitignore, .cursorignore, .opencodeignore with correct entries."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        result = init_project(str(root), run_cloak=False)
+        
+        assert result["gitignore_modified"] is True
+        assert result["cursorignore_modified"] is True
+        assert result["opencodeignore_modified"] is True
+        
+        gitignore = root / ".gitignore"
+        cursorignore = root / ".cursorignore"
+        opencodeignore = root / ".opencodeignore"
+        
+        assert gitignore.exists()
+        assert cursorignore.exists()
+        assert opencodeignore.exists()
+        
+        # Check entries
+        for path in [gitignore, cursorignore, opencodeignore]:
+            content = path.read_text()
+            for entry in [".env", ".env.*", "!.env.example", ".vibeshield/", "*.enc"]:
+                assert entry in content
+
+
+def test_init_project_idempotent():
+    """Running init_project twice doesn't double-add entries."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        
+        result1 = init_project(str(root), run_cloak=False)
+        result2 = init_project(str(root), run_cloak=False)
+        
+        assert result1["gitignore_modified"] is True
+        assert result2["gitignore_modified"] is False
+        assert result2["cursorignore_modified"] is False
+        assert result2["opencodeignore_modified"] is False
+        
+        # Count lines - should not duplicate
+        gitignore = root / ".gitignore"
+        lines = set(gitignore.read_text().splitlines())
+        for entry in [".env", ".env.*", "!.env.example", ".vibeshield/", "*.enc"]:
+            assert entry in lines
+
+
+def test_init_project_with_cloak(temp_env):
+    """init_project with run_cloak=True cloaks existing .env."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        env_path = root / ".env"
+        env_path.write_text('API_KEY="sk_test_12345678901234567890"\n')
+        
+        result = init_project(str(root), run_cloak=True)
+        
+        assert result["cloak_result"] is not None
+        assert len(result["cloak_result"]) == 1
+        assert "API_KEY" in result["cloak_result"]
+        
+        # Check .env was rewritten
+        content = env_path.read_text()
+        assert "sk_test_12345678901234567890" not in content
+        assert "vs_cloak_" in content
+
+
+def test_init_project_preserves_existing_ignore_files():
+    """init_project preserves existing entries in ignore files."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        gitignore = root / ".gitignore"
+        gitignore.write_text("# Custom\nnode_modules/\ncustom.txt\n")
+        
+        result = init_project(str(root), run_cloak=False)
+        
+        content = gitignore.read_text()
+        assert "node_modules/" in content
+        assert "custom.txt" in content
+        # New entries added
+        assert ".env" in content
+        assert ".vibeshield/" in content

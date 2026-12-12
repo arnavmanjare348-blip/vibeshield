@@ -19,7 +19,7 @@ try:
 except ImportError:
     HAS_CLIPBOARD = False
 
-from .cloak import cloak_env, uncloak_env, run_with_secrets, list_cloaked
+from .cloak import cloak_env, uncloak_env, run_with_secrets, list_cloaked, init_project
 from .scanner import Scanner, scan_and_probe
 from .reporter import generate_report, print_report, save_report, SEVERITY_WEIGHTS, SEVERITY_WEIGHTS_STR
 from .scanner import Severity
@@ -304,6 +304,49 @@ def list(
 ):
     """Alias for status."""
     status_cmd(env_path)
+
+
+@app.command()
+def init(
+    path: str = typer.Argument(".", help="Project root to initialize"),
+    cloak: bool = typer.Option(False, "--cloak", "-c", help="Run cloak after init if .env exists"),
+):
+    """Initialize vibeshield in a project: creates .gitignore, .cursorignore, .opencodeignore."""
+    try:
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            console=console,
+        ) as progress:
+            task = progress.add_task("Initializing vibeshield...", total=None)
+            result = init_project(path, run_cloak=cloak)
+            progress.update(task, completed=True)
+        
+        # Results table
+        table = Table(title="🛡️  vibeshield init", box=ROUNDED, show_lines=True)
+        table.add_column("File", style="bold")
+        table.add_column("Status", style="bold")
+        
+        for key, label in [
+            ("gitignore_modified", ".gitignore"),
+            ("cursorignore_modified", ".cursorignore"),
+            ("opencodeignore_modified", ".opencodeignore"),
+        ]:
+            status = "✓ Updated" if result[key] else "✓ Existed"
+            table.add_row(label, f"[green]{status}[/green]")
+        
+        if cloak and result["cloak_result"] is not None:
+            cloaked = result["cloak_result"]
+            table.add_row("cloak", f"[green]✓ Cloaked {len(cloaked)} secret(s)[/green]")
+        elif cloak:
+            table.add_row("cloak", "[yellow]No .env found[/yellow]")
+        
+        console.print(table)
+        console.print("\n[green]✓ vibeshield initialized[/green]")
+        
+    except Exception as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1)
 
 
 @app.command()

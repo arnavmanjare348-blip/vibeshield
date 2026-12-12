@@ -330,3 +330,82 @@ def list_cloaked(env_path: str = ".env") -> Dict[str, str]:
     env_file = Path(env_path).resolve()
     current = _parse_env_file(env_file)
     return {k: v for k, v in current.items() if v.startswith(SHADOW_PREFIX)}
+
+
+GITIGNORE_ENTRIES = [
+    ".env",
+    ".env.*",
+    "!.env.example",
+    ".vibeshield/",
+    "*.enc",
+]
+
+CURSORIGNORE_ENTRIES = [
+    ".env",
+    ".env.*",
+    "!.env.example",
+    ".vibeshield/",
+    "*.enc",
+]
+
+OPENCODEIGNORE_ENTRIES = [
+    ".env",
+    ".env.*",
+    "!.env.example",
+    ".vibeshield/",
+    "*.enc",
+]
+
+
+def _ensure_ignore_file(path: Path, entries: List[str], name: str) -> bool:
+    """Ensure ignore file exists with required entries. Returns True if modified."""
+    existing_lines = set()
+    if path.exists():
+        existing_lines = set(path.read_text(encoding="utf-8").splitlines())
+    
+    modified = False
+    for entry in entries:
+        if entry not in existing_lines:
+            existing_lines.add(entry)
+            modified = True
+    
+    if modified:
+        # Preserve existing content, append new entries
+        new_content = "\n".join(sorted(existing_lines)) + "\n"
+        path.write_text(new_content, encoding="utf-8")
+    
+    return modified
+
+
+def init_project(project_root: str = ".", run_cloak: bool = False) -> Dict[str, any]:
+    """
+    Initialize vibeshield in a project:
+    - Creates/updates .gitignore, .cursorignore, .opencodeignore
+    - Optionally runs cloak if .env exists
+    """
+    root = Path(project_root).resolve()
+    result = {
+        "gitignore_modified": False,
+        "cursorignore_modified": False,
+        "opencodeignore_modified": False,
+        "cloak_result": None,
+    }
+    
+    # .gitignore
+    gitignore_path = root / ".gitignore"
+    result["gitignore_modified"] = _ensure_ignore_file(gitignore_path, GITIGNORE_ENTRIES, ".gitignore")
+    
+    # .cursorignore
+    cursorignore_path = root / ".cursorignore"
+    result["cursorignore_modified"] = _ensure_ignore_file(cursorignore_path, CURSORIGNORE_ENTRIES, ".cursorignore")
+    
+    # .opencodeignore
+    opencodeignore_path = root / ".opencodeignore"
+    result["opencodeignore_modified"] = _ensure_ignore_file(opencodeignore_path, OPENCODEIGNORE_ENTRIES, ".opencodeignore")
+    
+    # Optionally run cloak
+    env_path = root / ".env"
+    if run_cloak and env_path.exists():
+        result["cloak_result"] = cloak_env(str(env_path))
+    
+    return result

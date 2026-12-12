@@ -31,17 +31,24 @@ You're shipping fast. AI writes your code. But who's checking the security?
 
 ## Quickstart
 
-**Zero-clone install (recommended):**
+**From PyPI (recommended):**
 ```bash
-# Try instantly with uvx
-uvx --from git+https://github.com/arnavmanjare348-blip/vibeshield.git vibeshield --help
+# Install from PyPI
+pip install vibeshield
+
+# Or try instantly with uvx (no install needed)
+uvx vibeshield --help
 ```
 
-**Or install from source:**
+**Or from source (GitHub):**
 ```bash
+# Install from GitHub
 pip install git+https://github.com/arnavmanjare348-blip/vibeshield.git
 # or
 pip install -e .
+
+# Or try instantly with uvx from GitHub
+uvx --from git+https://github.com/arnavmanjare348-blip/vibeshield.git vibeshield --help
 ```
 
 **Then in your project:**
@@ -129,11 +136,17 @@ Recommendations:
 
 ## Installation
 
+**Quick install (PyPI):**
 ```bash
 # From PyPI (when published)
 pip install vibeshield
 
-# From source
+# Or zero-clone with uvx
+uvx vibeshield --help
+```
+
+**From source (GitHub):**
+```bash
 git clone https://github.com/arnavmanjare348-blip/vibeshield
 cd vibeshield
 pip install -e .

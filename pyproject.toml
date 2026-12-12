@@ -6,22 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "MIT"}
 authors = [
-    {name = "Vaibhav Manjare", email = "vaibhav@example.com"},
+    {name = "Arnav Manjare"},
 ]
-maintainers = [
-    {name = "Vaibhav Manjare", email = "vaibhav@example.com"},
-]
-keywords = [
-    "security",
-    "secrets",
-    "cloaking",
-    "vibe-coding",
-    "pre-launch",
-    "scanner",
-    "mcp",
-    "ai-agents",
-    "devops",
-]
+keywords = ["security", "ai", "mcp", "cli", "secrets", "nextjs", "fastapi"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -48,10 +35,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/vaibhavmanjare/vibeshield"
-Repository = "https://github.com/vaibhavmanjare/vibeshield"
-Issues = "https://github.com/vaibhavmanjare/vibeshield/issues"
-Documentation = "https://github.com/vaibhavmanjare/vibeshield/blob/main/README.md"
+Homepage = "https://github.com/arnavmanjare348-blip/vibeshield"
+Repository = "https://github.com/arnavmanjare348-blip/vibeshield"
+Issues = "https://github.com/arnavmanjare348-blip/vibeshield/issues"
 
 [project.optional-dependencies]
 dev = [

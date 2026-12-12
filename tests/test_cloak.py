@@ -5,6 +5,7 @@ import tempfile
 import shutil
 from pathlib import Path
 import pytest
+from unittest.mock import patch, MagicMock
 
 from vibeshield.cloak import (
     cloak_env,
@@ -343,3 +344,50 @@ def test_auto_bootstrap_master_password(monkeypatch):
     stored = keyring.get_password("vibeshield", "master")
     assert stored is not None
     assert stored == pwd1.decode()
+
+
+def test_run_with_secrets_resolves_command_via_shutil_which(temp_env):
+    """run_with_secrets resolves cmd[0] via shutil.which for Windows shims."""
+    temp_env.write_text('SECRET="test-value"\n')
+    cloak_env(str(temp_env))
+
+    with patch("shutil.which", return_value="/usr/bin/python3") as mock_which:
+        with patch("subprocess.Popen") as mock_popen:
+            mock_proc = MagicMock()
+            mock_proc.stdout = iter(["output\n", ""])
+            mock_proc.stderr = iter([""])
+            mock_proc.wait.return_value = None
+            mock_proc.returncode = 0
+            mock_popen.return_value = mock_proc
+
+            run_with_secrets(["python", "-c", "print('hello')"], str(temp_env))
+
+            # Verify shutil.which was called with the command
+            mock_which.assert_called_once_with("python")
+            # Verify Popen was called with resolved command and shell=False
+            mock_popen.assert_called_once()
+            args, kwargs = mock_popen.call_args
+            assert args[0] == ["/usr/bin/python3", "-c", "print('hello')"]
+            assert kwargs.get("shell") is False
+
+
+def test_run_with_secrets_fallback_when_which_returns_none(temp_env):
+    """run_with_secrets falls back to original command when shutil.which returns None."""
+    temp_env.write_text('SECRET="test-value"\n')
+    cloak_env(str(temp_env))
+
+    with patch("shutil.which", return_value=None) as mock_which:
+        with patch("subprocess.Popen") as mock_popen:
+            mock_proc = MagicMock()
+            mock_proc.stdout = iter(["output\n", ""])
+            mock_proc.stderr = iter([""])
+            mock_proc.wait.return_value = None
+            mock_proc.returncode = 0
+            mock_popen.return_value = mock_proc
+
+            run_with_secrets(["customcmd", "arg1"], str(temp_env))
+
+            mock_which.assert_called_once_with("customcmd")
+            args, kwargs = mock_popen.call_args
+            assert args[0] == ["customcmd", "arg1"]
+            assert kwargs.get("shell") is False

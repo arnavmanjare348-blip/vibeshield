@@ -6,6 +6,7 @@ import json
 import base64
 import hashlib
 import secrets
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -293,13 +294,17 @@ def run_with_secrets(cmd: List[str], env_path: str = ".env") -> subprocess.Compl
         else:
             real_env[key] = value
 
+    # Resolve command via shutil.which for Windows .cmd/.exe shims (npm, npx, etc.)
+    resolved_cmd = [shutil.which(cmd[0]) or cmd[0]] + cmd[1:]
+
     proc = subprocess.Popen(
-        cmd,
+        resolved_cmd,
         env=real_env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
         bufsize=1,
+        shell=False,
     )
 
     stdout_lines = []

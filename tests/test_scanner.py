@@ -300,3 +300,58 @@ class TestFinding:
         assert d["severity"] == "high"
         assert d["framework"] == "nextjs"
         assert d["cwe_id"] == "CWE-123"
+
+
+class TestDeduplication:
+    def test_dedupe_within_10_lines(self, temp_project):
+        """Multiple findings for same rule in same file within 10 lines should be deduplicated."""
+        # First cluster: lines 5-7 (3 matches within 3 lines) -> deduplicate to 1
+        # Gap of 12 lines
+        # Second match at line 19 -> should be separate finding
+        content = '''
+import stripe
+
+async function handler(req, res) {
+    const event = stripe.webhooks.constructEvent(req.body, sig, secret)  // line 4
+    const event2 = stripe.webhooks.constructEvent(req.body, sig, secret) // line 5
+    const event3 = stripe.webhooks.constructEvent(req.body, sig, secret) // line 6
+    // gap of 12 lines
+    // line 7
+    // line 8
+    // line 9
+    // line 10
+    // line 11
+    // line 12
+    // line 13
+    // line 14
+    // line 15
+    // line 16
+    // line 17
+    const event4 = stripe.webhooks.constructEvent(req.body, sig, secret) // line 18
+}
+'''
+        write_file(temp_project, "api/webhook.ts", content)
+        scanner = Scanner(str(temp_project))
+        result = scanner.scan()
+        
+        findings = [f for f in result.findings if f.rule_id == "MISSING_STRIPE_SIGNATURE"]
+        # Should have 2 findings: one for lines 5-7 (clustered within 10 lines), one for line 20
+        assert len(findings) == 2
+        assert findings[0].line_number == 5
+        assert findings[1].line_number == 20
+
+    def test_dedupe_across_files(self, temp_project):
+        """Same rule in different files should not be deduplicated."""
+        content = 'const event = stripe.webhooks.constructEvent(req.body, sig, secret)'
+        write_file(temp_project, "api/webhook1.ts", content)
+        write_file(temp_project, "api/webhook2.ts", content)
+        
+        scanner = Scanner(str(temp_project))
+        result = scanner.scan()
+        
+        findings = [f for f in result.findings if f.rule_id == "MISSING_STRIPE_SIGNATURE"]
+        # Should have 2 findings, one per file
+        assert len(findings) == 2
+        # Compare file names only since temp paths differ
+        file_names = {Path(f.file_path).name for f in findings}
+        assert file_names == {"webhook1.ts", "webhook2.ts"}

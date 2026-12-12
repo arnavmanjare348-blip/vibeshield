@@ -82,6 +82,8 @@ class FrameworkDetector:
             r"getStaticProps",
             r"next/router",
             r"next/navigation",
+            r"NEXT_PUBLIC_",
+            r"next\.",
         ],
         Framework.REACT: [
             r"react",
@@ -90,6 +92,8 @@ class FrameworkDetector:
             r"useState",
             r"useEffect",
             r"createRoot",
+            r"VITE_",
+            r"import\.meta\.env",
         ],
         Framework.FASTAPI: [
             r"fastapi",
@@ -276,44 +280,76 @@ class StaticRules:
     def scan_file(cls, file_path: Path, content: str, frameworks: Set[Framework]) -> List[Finding]:
         findings = []
         lines = content.splitlines()
-        seen = set()  # (rule_id, file_path, line_number) for deduplication
 
         for rule in cls.RULES:
             if frameworks and not any(f in frameworks for f in rule["frameworks"]):
                 if Framework.UNKNOWN not in rule["frameworks"]:
                     continue
 
+            # Collect all matching line numbers across all patterns for this rule
+            matches = []  # list of (line_num, line_content)
             for pattern in rule["patterns"]:
                 for i, line in enumerate(lines):
                     if re.search(pattern, line, re.IGNORECASE):
+                        skip = False
                         if "negative_patterns" in rule:
-                            skip = False
                             for neg in rule["negative_patterns"]:
                                 if re.search(neg, line, re.IGNORECASE):
                                     skip = True
                                     break
                             if skip:
                                 continue
+                            matches.append((i + 1, line))
+                        else:
+                            matches.append((i + 1, line))
 
-                        dedup_key = (rule["id"], str(file_path), i + 1)
-                        if dedup_key in seen:
-                            continue
-                        seen.add(dedup_key)
+            # Deduplicate exact line matches (same line matched by multiple patterns)
+            unique_matches = []
+            seen_lines = set()
+            for line_num, line in matches:
+                if line_num not in seen_lines:
+                    seen_lines.add(line_num)
+                    unique_matches.append((line_num, line))
 
-                        finding = Finding(
-                            id=f"{rule['id']}_{file_path.name}_{i}",
-                            title=rule["title"],
-                            description=rule["description"],
-                            severity=rule["severity"],
-                            framework=next(iter(frameworks)) if frameworks else Framework.UNKNOWN,
-                            file_path=str(file_path),
-                            line_number=i + 1,
-                            code_snippet=line.strip()[:200],
-                            rule_id=rule["id"],
-                            fix_prompt=cls._generate_fix_prompt(rule, line.strip()),
-                            cwe_id=rule.get("cwe"),
-                        )
-                        findings.append(finding)
+            # Deduplicate nearby lines: group by 10-line windows, keep earliest in each window
+            if not unique_matches:
+                continue
+            
+            unique_matches.sort(key=lambda x: x[0])  # Sort by line number
+            deduped_matches = []
+            window_start = unique_matches[0][0]
+            window_first = unique_matches[0]
+            
+            for line_num, line in unique_matches[1:]:
+                if line_num - window_start <= 10:
+                    # Within same 10-line window, keep earliest (already sorted)
+                    pass  # Don't add, keep the first in window
+                else:
+                    # New window - keep earliest from previous window
+                    deduped_matches.append(window_first)
+                    window_start = line_num
+                    window_first = (line_num, line)
+            
+            # Don't forget the last window
+            if window_first:
+                deduped_matches.append(window_first)
+
+            # Create findings from deduplicated matches
+            for line_num, line in deduped_matches:
+                finding = Finding(
+                    id=f"{rule['id']}_{file_path.name}_{line_num - 1}",
+                    title=rule["title"],
+                    description=rule["description"],
+                    severity=rule["severity"],
+                    framework=next(iter(frameworks)) if frameworks else Framework.UNKNOWN,
+                    file_path=str(file_path),
+                    line_number=line_num,
+                    code_snippet=line.strip()[:200],
+                    rule_id=rule["id"],
+                    fix_prompt=cls._generate_fix_prompt(rule, line.strip()),
+                    cwe_id=rule.get("cwe"),
+                )
+                findings.append(finding)
         return findings
 
     @staticmethod
@@ -412,6 +448,7 @@ class ASTScanner:
 
 
 MAX_FILE_SIZE = 1_000_000  # 1 MB
+
 
 class Scanner:
     def __init__(self, root_path: str = "."):

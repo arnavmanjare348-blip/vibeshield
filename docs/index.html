@@ -1,1811 +1,1811 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vibeshield — Protect Secrets &amp; Audit Apps</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <style>
-    :root {
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --subtle: #E2E8F0;
-      --emerald: #10B981;
-      --emerald-soft: #ECFDF5;
-      --crimson: #EF4444;
-      --crimson-soft: #FEF2F2;
-      --amber: #F59E0B;
-      --amber-soft: #FFFBEB;
-      --term-bg: #0B1120;
-      --term-surface: #111827;
-      --term-border: #1E293B;
-      --border-w: 1.5px;
-      --shadow: 4px 4px 0px #0F172A;
-      --shadow-sm: 2px 2px 0px #0F172A;
-      --shadow-lg: 6px 6px 0px #0F172A;
-      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --radius: 14px;
-      --radius-sm: 8px;
-    }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vibeshield — Protect Secrets &amp; Audit Apps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #E2E8F0;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --crimson: #EF4444;
+      --crimson-soft: #FEF2F2;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --term-bg: #0B1120;
+      --term-surface: #111827;
+      --term-border: #1E293B;
+      --border-w: 1.5px;
+      --shadow: 4px 4px 0px #0F172A;
+      --shadow-sm: 2px 2px 0px #0F172A;
+      --shadow-lg: 6px 6px 0px #0F172A;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html {
+      scroll-behavior: smooth;
+    }
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-display);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
-    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-display);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
 
-    /* Scroll progress rail */
-    .scroll-rail {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: rgba(15, 23, 42, 0.08);
-      z-index: 100;
-      pointer-events: none;
-    }
-    .scroll-rail__bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--emerald), #059669);
-      transition: width 80ms linear;
-    }
+    /* Scroll progress rail */
+    .scroll-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(15, 23, 42, 0.08);
+      z-index: 100;
+      pointer-events: none;
+    }
+    .scroll-rail__bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), #059669);
+      transition: width 80ms linear;
+    }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-    /* Header */
-    header.topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(10px);
-      background: rgba(248, 250, 252, 0.88);
-      border-bottom: var(--border-w) solid var(--ink);
-    }
+    /* Header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(248, 250, 252, 0.88);
+      border-bottom: var(--border-w) solid var(--ink);
+    }
 
-    .topbar__inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      gap: 16px;
-    }
+    .topbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      text-decoration: none;
-    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
 
-    .brand__badge {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      color: #065F46;
-    }
+    .brand__badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #065F46;
+    }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-    .nav-link {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink);
-      text-decoration: none;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      transition: background 140ms ease;
-    }
-    .nav-link:hover {
-      background: var(--subtle);
-    }
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background 140ms ease;
+    }
+    .nav-link:hover {
+      background: var(--subtle);
+    }
 
-    .sfx-btn {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
-    }
-    .sfx-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0px var(--ink);
-    }
-    .sfx-btn.is-on {
-      background: var(--emerald-soft);
-      color: #065F46;
-    }
+    .sfx-btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+    .sfx-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+    .sfx-btn.is-on {
+      background: var(--emerald-soft);
+      color: #065F46;
+    }
 
-    /* Interactive 3D tilt + shine card */
-    .tilt-card {
-      position: relative;
-      background: var(--surface);
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      transform-style: preserve-3d;
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
-      overflow: hidden;
-    }
-    .tilt-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(
-        420px circle at var(--shine-x, 50%) var(--shine-y, 20%),
-        rgba(255, 255, 255, 0.55),
-        transparent 65%
-      );
-      transition: opacity 200ms ease;
-    }
-    .tilt-card:hover::after {
-      opacity: 1;
-    }
+    /* Interactive 3D tilt + shine card */
+    .tilt-card {
+      position: relative;
+      background: var(--surface);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+      overflow: hidden;
+    }
+    .tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--shine-x, 50%) var(--shine-y, 20%),
+        rgba(255, 255, 255, 0.55),
+        transparent 65%
+      );
+      transition: opacity 200ms ease;
+    }
+    .tilt-card:hover::after {
+      opacity: 1;
+    }
 
-    /* Hero section */
-    .hero {
-      padding: 44px 0 56px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 36px;
-      align-items: center;
-    }
+    /* Hero section */
+    .hero {
+      padding: 44px 0 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 18px;
-    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
 
-    .eyebrow__dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
+    .eyebrow__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
 
-    h1 {
-      font-size: clamp(2.2rem, 4.4vw, 3.45rem);
-      line-height: 1.06;
-      letter-spacing: -0.03em;
-      margin: 0 0 16px;
-      font-weight: 700;
-    }
+    h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.45rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+      font-weight: 700;
+    }
 
-    .hero__sub {
-      font-size: 1.1rem;
-      color: var(--muted);
-      max-width: 56ch;
-      margin: 0 0 26px;
-    }
+    .hero__sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 56ch;
+      margin: 0 0 26px;
+    }
 
-    /* Mascot + conversion wrapper */
-    .mascot-stage {
-      position: relative;
-      padding-top: 78px;
-    }
+    /* Mascot + conversion wrapper */
+    .mascot-stage {
+      position: relative;
+      padding-top: 78px;
+    }
 
-    .mascot-wrap {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-    }
+    .mascot-wrap {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
 
-    .mascot-speech {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-      white-space: nowrap;
-      margin-bottom: 4px;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 150ms ease, transform 150ms ease, background 150ms ease, color 150ms ease;
-    }
-    .mascot-speech.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .mascot-speech.is-cloak {
-      background: var(--emerald-soft);
-      color: #065F46;
-    }
-    .mascot-speech.is-alert {
-      background: var(--crimson-soft);
-      color: #991B1B;
-    }
-    .mascot-speech.is-happy {
-      background: var(--amber-soft);
-      color: #92400E;
-    }
+    .mascot-speech {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      margin-bottom: 4px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 150ms ease, transform 150ms ease, background 150ms ease, color 150ms ease;
+    }
+    .mascot-speech.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .mascot-speech.is-cloak {
+      background: var(--emerald-soft);
+      color: #065F46;
+    }
+    .mascot-speech.is-alert {
+      background: var(--crimson-soft);
+      color: #991B1B;
+    }
+    .mascot-speech.is-happy {
+      background: var(--amber-soft);
+      color: #92400E;
+    }
 
-    svg#vault-guard {
-      width: 118px;
-      height: 82px;
-      overflow: visible;
-      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.14));
-    }
+    svg#vault-guard {
+      width: 118px;
+      height: 82px;
+      overflow: visible;
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.14));
+    }
 
-    .hero-card {
-      padding: 22px;
-      position: relative;
-      z-index: 2;
-    }
+    .hero-card {
+      padding: 22px;
+      position: relative;
+      z-index: 2;
+    }
 
-    /* Install Switcher */
-    .switcher-tabs {
-      display: inline-flex;
-      gap: 6px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
+    /* Install Switcher */
+    .switcher-tabs {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
 
-    .pill-tab {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
-    }
-    .pill-tab:hover {
-      background: var(--subtle);
-    }
-    .pill-tab.is-active {
-      background: var(--ink);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
+    .pill-tab {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+    }
+    .pill-tab:hover {
+      background: var(--subtle);
+    }
+    .pill-tab.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
 
-    .cmd-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--term-bg);
-      color: #F8FAFC;
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      overflow-x: auto;
-    }
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--term-bg);
+      color: #F8FAFC;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
 
-    .cmd-text {
-      white-space: nowrap;
-      user-select: all;
-    }
+    .cmd-text {
+      white-space: nowrap;
+      user-select: all;
+    }
 
-    .copy-btn {
-      flex-shrink: 0;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border: 1.5px solid #334155;
-      border-radius: 6px;
-      background: #1E293B;
-      color: #F8FAFC;
-      cursor: pointer;
-      transition: background 120ms ease, border-color 120ms ease, transform 100ms ease;
-    }
-    .copy-btn:hover {
-      background: #334155;
-      border-color: var(--emerald);
-    }
-    .copy-btn.is-copied {
-      background: var(--emerald);
-      border-color: var(--emerald);
-      color: #052E16;
-    }
+    .copy-btn {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      background: #1E293B;
+      color: #F8FAFC;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 100ms ease;
+    }
+    .copy-btn:hover {
+      background: #334155;
+      border-color: var(--emerald);
+    }
+    .copy-btn.is-copied {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052E16;
+    }
 
-    .cta-row {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .cta-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-    .gh-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.95rem;
-      text-decoration: none;
-      color: #FFFFFF;
-      background: var(--ink);
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 11px 18px;
-      box-shadow: var(--shadow);
-      transition: transform 130ms ease, box-shadow 130ms ease, background 130ms ease;
-    }
-    .gh-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: var(--shadow-lg);
-      background: #1E293B;
-    }
+    .gh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      color: #FFFFFF;
+      background: var(--ink);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 11px 18px;
+      box-shadow: var(--shadow);
+      transition: transform 130ms ease, box-shadow 130ms ease, background 130ms ease;
+    }
+    .gh-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+      background: #1E293B;
+    }
 
-    .meta-note {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
+    .meta-note {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
 
-    /* Right side quick preview card in hero */
-    .hero-side-card {
-      padding: 20px;
-    }
-    .card-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .hero-side-card h2 {
-      font-size: 1.35rem;
-      margin: 0 0 10px;
-      letter-spacing: -0.02em;
-    }
-    .hero-side-card p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-    .mini-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .stat-box {
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      background: var(--bg);
-    }
-    .stat-box__val {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-    .stat-box__lbl {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    /* Right side quick preview card in hero */
+    .hero-side-card {
+      padding: 20px;
+    }
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .hero-side-card h2 {
+      font-size: 1.35rem;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .hero-side-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+    .stat-box__val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .stat-box__lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
 
-    /* Section spacing */
-    section.band {
-      padding: 56px 0;
-      border-top: var(--border-w) solid var(--ink);
-    }
+    /* Section spacing */
+    section.band {
+      padding: 56px 0;
+      border-top: var(--border-w) solid var(--ink);
+    }
 
-    .section-head {
-      margin-bottom: 28px;
-    }
-    .section-head h2 {
-      font-size: clamp(1.6rem, 3vw, 2.25rem);
-      letter-spacing: -0.025em;
-      margin: 6px 0 8px;
-    }
-    .section-head p {
-      color: var(--muted);
-      margin: 0;
-      max-width: 62ch;
-    }
+    .section-head {
+      margin-bottom: 28px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      letter-spacing: -0.025em;
+      margin: 6px 0 8px;
+    }
+    .section-head p {
+      color: var(--muted);
+      margin: 0;
+      max-width: 62ch;
+    }
 
-    /* Scroll-driven journey + sticky playground */
-    .story-grid {
-      display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 28px;
-      align-items: start;
-    }
+    /* Scroll-driven journey + sticky playground */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: start;
+    }
 
-    .stage-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .stage-pill {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 140ms ease;
-    }
-    .stage-pill.is-active {
-      background: var(--ink);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
+    .stage-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .stage-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .stage-pill.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
 
-    .story-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .story-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-    .story-step {
-      padding: 18px 20px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius);
-      background: var(--surface);
-      opacity: 0.72;
-      transform: translateY(8px);
-      transition: opacity 220ms ease, transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
-      cursor: pointer;
-    }
-    .story-step.is-active {
-      opacity: 1;
-      transform: translateY(0);
-      box-shadow: var(--shadow);
-      background: #FFFFFF;
-    }
-    .story-step__tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #059669;
-      margin-bottom: 4px;
-    }
-    .story-step h3 {
-      margin: 0 0 6px;
-      font-size: 1.12rem;
-    }
-    .story-step p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
+    .story-step {
+      padding: 18px 20px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      opacity: 0.72;
+      transform: translateY(8px);
+      transition: opacity 220ms ease, transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+      cursor: pointer;
+    }
+    .story-step.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      box-shadow: var(--shadow);
+      background: #FFFFFF;
+    }
+    .story-step__tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 4px;
+    }
+    .story-step h3 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+    }
+    .story-step p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
 
-    .sticky-lab {
-      position: sticky;
-      top: 84px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    .sticky-lab {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-    /* .env Cloak Playground */
-    .env-card {
-      padding: 20px;
-    }
-    .env-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .env-title {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    /* .env Cloak Playground */
+    .env-card {
+      padding: 20px;
+    }
+    .env-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .env-title {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .cloak-toggle-btn {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 7px 13px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 999px;
-      background: var(--crimson-soft);
-      color: #991B1B;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: all 140ms ease;
-    }
-    .cloak-toggle-btn.is-cloaked {
-      background: var(--emerald-soft);
-      color: #065F46;
-    }
+    .cloak-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: #991B1B;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .cloak-toggle-btn.is-cloaked {
+      background: var(--emerald-soft);
+      color: #065F46;
+    }
 
-    .env-lines {
-      background: var(--term-bg);
-      color: #E2E8F0;
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.65;
-    }
+    .env-lines {
+      background: var(--term-bg);
+      color: #E2E8F0;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+    }
 
-    .env-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 3px 0;
-      flex-wrap: wrap;
-    }
-    .env-key {
-      color: #93C5FD;
-      font-weight: 600;
-    }
-    .env-val--raw {
-      color: #FCA5A5;
-      background: rgba(239, 68, 68, 0.14);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .env-val--cloaked {
-      color: #6EE7B7;
-      background: rgba(16, 185, 129, 0.14);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .env-val--safe {
-      color: #CBD5E1;
-    }
+    .env-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+      flex-wrap: wrap;
+    }
+    .env-key {
+      color: #93C5FD;
+      font-weight: 600;
+    }
+    .env-val--raw {
+      color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.14);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .env-val--cloaked {
+      color: #6EE7B7;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .env-val--safe {
+      color: #CBD5E1;
+    }
 
-    /* 3-Tab Terminal */
-    .term-card {
-      background: var(--term-bg);
-      color: #F8FAFC;
-      border: var(--border-w) solid var(--ink);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
+    /* 3-Tab Terminal */
+    .term-card {
+      background: var(--term-bg);
+      color: #F8FAFC;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
 
-    .term-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--term-surface);
-      border-bottom: 1px solid var(--term-border);
-      flex-wrap: wrap;
-    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--term-surface);
+      border-bottom: 1px solid var(--term-border);
+      flex-wrap: wrap;
+    }
 
-    .term-tabs {
-      display: flex;
-      gap: 6px;
-    }
+    .term-tabs {
+      display: flex;
+      gap: 6px;
+    }
 
-    .term-tab {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: transparent;
-      color: #94A3B8;
-      cursor: pointer;
-      transition: all 120ms ease;
-    }
-    .term-tab:hover {
-      color: #F8FAFC;
-      border-color: #475569;
-    }
-    .term-tab.is-active {
-      background: #1E293B;
-      color: #FFFFFF;
-      border-color: var(--emerald);
-    }
+    .term-tab {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: transparent;
+      color: #94A3B8;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .term-tab:hover {
+      color: #F8FAFC;
+      border-color: #475569;
+    }
+    .term-tab.is-active {
+      background: #1E293B;
+      color: #FFFFFF;
+      border-color: var(--emerald);
+    }
 
-    .fix-btn {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--emerald);
-      background: rgba(16, 185, 129, 0.16);
-      color: #6EE7B7;
-      cursor: pointer;
-      transition: all 120ms ease;
-    }
-    .fix-btn:hover {
-      background: var(--emerald);
-      color: #052E16;
-    }
+    .fix-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .fix-btn:hover {
+      background: var(--emerald);
+      color: #052E16;
+    }
 
-    .term-body {
-      padding: 16px;
-      font-family: var(--font-mono);
-      font-size: 0.79rem;
-      line-height: 1.6;
-      min-height: 224px;
-    }
+    .term-body {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.6;
+      min-height: 224px;
+    }
 
-    .finding-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      margin: 4px -8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      transition: background 120ms ease, border-color 120ms ease;
-      cursor: default;
-    }
-    .finding-row.is-critical:hover {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.55);
-    }
+    .finding-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      margin: 4px -8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 120ms ease, border-color 120ms ease;
+      cursor: default;
+    }
+    .finding-row.is-critical:hover {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
 
-    .badge-crit {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(239, 68, 68, 0.22);
-      color: #FCA5A5;
-    }
-    .badge-high {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(245, 158, 11, 0.2);
-      color: #FCD34D;
-    }
-    .badge-pass {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6EE7B7;
-    }
+    .badge-crit {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #FCA5A5;
+    }
+    .badge-high {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+    }
+    .badge-pass {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+    }
 
-    .score-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-weight: 700;
-    }
-    .score-pill.is-bad {
-      background: rgba(239, 68, 68, 0.2);
-      color: #FCA5A5;
-    }
-    .score-pill.is-good {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6EE7B7;
-    }
+    .score-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .score-pill.is-bad {
+      background: rgba(239, 68, 68, 0.2);
+      color: #FCA5A5;
+    }
+    .score-pill.is-good {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+    }
 
-    /* Configurator */
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
+    /* Configurator */
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
 
-    .config-panel {
-      padding: 22px;
-    }
+    .config-panel {
+      padding: 22px;
+    }
 
-    .config-group {
-      margin-bottom: 18px;
-    }
-    .config-group:last-child {
-      margin-bottom: 0;
-    }
-    .config-label {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: block;
-      margin-bottom: 8px;
-    }
+    .config-group {
+      margin-bottom: 18px;
+    }
+    .config-group:last-child {
+      margin-bottom: 0;
+    }
+    .config-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px;
+    }
 
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .chip-btn {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border: var(--border-w) solid var(--ink);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--ink);
-      cursor: pointer;
-      transition: all 120ms ease;
-    }
-    .chip-btn.is-selected {
-      background: var(--ink);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
+    .chip-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .chip-btn.is-selected {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
 
-    .check-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .check-item input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--ink);
-      cursor: pointer;
-    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
 
-    .result-meter {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1.5px solid var(--subtle);
-      margin-bottom: 14px;
-    }
+    .result-meter {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--subtle);
+      margin-bottom: 14px;
+    }
 
-    /* 3-Column Feature Strip */
-    .features-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .feat-card {
-      padding: 22px;
-    }
-    .feat-num {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #059669;
-      margin-bottom: 8px;
-    }
-    .feat-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-    }
-    .feat-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    /* 3-Column Feature Strip */
+    .features-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feat-card {
+      padding: 22px;
+    }
+    .feat-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 8px;
+    }
+    .feat-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+    .feat-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
 
-    /* Footer */
-    footer {
-      border-top: var(--border-w) solid var(--ink);
-      padding: 24px 0 36px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .footer__inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .footer__links {
-      display: flex;
-      gap: 16px;
-    }
-    .footer__links a {
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .footer__links a:hover {
-      text-decoration: underline;
-    }
+    /* Footer */
+    footer {
+      border-top: var(--border-w) solid var(--ink);
+      padding: 24px 0 36px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer__links {
+      display: flex;
+      gap: 16px;
+    }
+    .footer__links a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .footer__links a:hover {
+      text-decoration: underline;
+    }
 
-    @media (max-width: 900px) {
-      .hero,
-      .story-grid,
-      .config-grid,
-      .features-3 {
-        grid-template-columns: 1fr;
-      }
-      .sticky-lab {
-        position: static;
-      }
-    }
-  </style>
+    @media (max-width: 900px) {
+      .hero,
+      .story-grid,
+      .config-grid,
+      .features-3 {
+        grid-template-columns: 1fr;
+      }
+      .sticky-lab {
+        position: static;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="scroll-rail" aria-hidden="true">
-    <div class="scroll-rail__bar" id="scroll-rail-bar"></div>
-  </div>
-
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="brand" href="#top">
-        <span>vibeshield</span>
-        <span class="brand__badge">CLI + MCP</span>
-      </a>
-      <nav class="nav-actions" aria-label="Primary">
-        <a class="nav-link" href="#journey">Workflow</a>
-        <a class="nav-link" href="#configurator">Risk Check</a>
-        <a class="nav-link" href="https://https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <button class="sfx-btn" id="sfx-toggle" type="button" aria-pressed="false">
-          <span>SFX: OFF</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <div class="container">
-      <section class="hero">
-        <div>
-          <div class="eyebrow">
-            <span class="eyebrow__dot"></span>
-            <span>LOCAL-FIRST · OPEN SOURCE · ZERO CLOUD UPLOAD</span>
-          </div>
-          <h1 data-scramble="Let AI build your app. Not steal your secrets.">Let AI build your app. Not steal your secrets.</h1>
-          <p class="hero__sub">
-            Cloak .env keys in your OS Keychain and run pre-launch security audits in one command.
-          </p>
-
-          <div class="mascot-stage">
-            <div class="mascot-wrap" aria-hidden="true">
-              <div class="mascot-speech" id="mascot-speech">I can't see your secrets!</div>
-              <svg id="vault-guard" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ears -->
-                <path d="M26 32 L18 12 L42 22 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M114 32 L122 12 L98 22 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-
-                <!-- Head / Shield Dome -->
-                <g id="mg-head">
-                  <rect x="24" y="20" width="92" height="62" rx="22" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
-                  <!-- Shield crest badge on forehead -->
-                  <path d="M70 12 L80 16 V24 C80 30 75 34 70 36 C65 34 60 30 60 24 V16 L70 12 Z" fill="#10B981" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
-
-                  <!-- Visor / Eye sockets -->
-                  <rect x="34" y="38" width="72" height="26" rx="12" fill="#0F172A"/>
-
-                  <!-- Left Eye -->
-                  <g id="mg-eye-left">
-                    <circle cx="52" cy="51" r="8" fill="#F8FAFC"/>
-                    <circle id="mg-pupil-left" cx="52" cy="51" r="4" fill="#0F172A"/>
-                    <circle cx="50.5" cy="49.5" r="1.4" fill="#FFFFFF"/>
-                    <!-- Happy arc (hidden unless happy) -->
-                    <path id="mg-happy-left" d="M45 53 Q52 45 59 53" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0"/>
-                  </g>
-
-                  <!-- Right Eye -->
-                  <g id="mg-eye-right">
-                    <circle cx="88" cy="51" r="8" fill="#F8FAFC"/>
-                    <circle id="mg-pupil-right" cx="88" cy="51" r="4" fill="#0F172A"/>
-                    <circle cx="86.5" cy="49.5" r="1.4" fill="#FFFFFF"/>
-                    <!-- Happy arc (hidden unless happy) -->
-                    <path id="mg-happy-right" d="M81 53 Q88 45 95 53" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0"/>
-                  </g>
-
-                  <!-- Mouth -->
-                  <path id="mg-mouth" d="M64 71 Q70 75 76 71" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-
-                  <!-- Alert Badge (! in amber/crimson) -->
-                  <g id="mg-alert" opacity="0" transform="translate(96, 8)">
-                    <circle cx="14" cy="14" r="12" fill="#EF4444" stroke="#0F172A" stroke-width="2.4"/>
-                    <rect x="12.6" y="7" width="2.8" height="9" rx="1.4" fill="#FFFFFF"/>
-                    <circle cx="14" cy="19.5" r="1.7" fill="#FFFFFF"/>
-                  </g>
-                </g>
-
-                <!-- Mechanical Shield Paws (cover eyes on cloak/hover .env) -->
-                <g id="mg-paw-left" transform="translate(0, 38)">
-                  <rect x="28" y="34" width="36" height="22" rx="10" fill="#10B981" stroke="#0F172A" stroke-width="2.8"/>
-                  <line x1="40" y1="36" x2="40" y2="54" stroke="#0F172A" stroke-width="2"/>
-                  <line x1="52" y1="36" x2="52" y2="54" stroke="#0F172A" stroke-width="2"/>
-                </g>
-                <g id="mg-paw-right" transform="translate(0, 38)">
-                  <rect x="76" y="34" width="36" height="22" rx="10" fill="#10B981" stroke="#0F172A" stroke-width="2.8"/>
-                  <line x1="88" y1="36" x2="88" y2="54" stroke="#0F172A" stroke-width="2"/>
-                  <line x1="100" y1="36" x2="100" y2="54" stroke="#0F172A" stroke-width="2"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="tilt-card hero-card" data-tilt>
-              <div class="switcher-tabs" role="tablist" aria-label="Install method">
-                <button class="pill-tab is-active" role="tab" aria-selected="true" data-cmd-key="uvx">uvx</button>
-                <button class="pill-tab" role="tab" aria-selected="false" data-cmd-key="pip">pip</button>
-                <button class="pill-tab" role="tab" aria-selected="false" data-cmd-key="mcp">MCP JSON</button>
-              </div>
-
-              <div class="cmd-box">
-                <code class="cmd-text" id="hero-cmd">uvx --from git+https://https://github.com vibeshield scan</code>
-                <button class="copy-btn" id="copy-hero-cmd" type="button">Copy</button>
-              </div>
-
-              <div class="cta-row">
-                <a class="gh-btn" id="hero-gh-btn" href="https://https://github.com" target="_blank" rel="noopener noreferrer">
-                  <span>Download &amp; Star on GitHub ★</span>
-                </a>
-                <span class="meta-note">Works with Cursor, Claude Code, OpenCode &amp; Antigravity</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <aside class="tilt-card hero-side-card" data-tilt>
-          <div class="card-kicker">Why it exists</div>
-          <h2>Agents read what sits on disk.</h2>
-          <p>
-            When you ask an AI coding assistant to debug auth or wire a webhook, any plaintext key inside
-            <code>.env</code> is fair game for context windows, logs, or accidental commits.
-          </p>
-          <div class="mini-stats">
-            <div class="stat-box">
-              <div class="stat-box__val" style="color: var(--emerald);">OS Keychain</div>
-              <div class="stat-box__lbl">Real secrets stay locked</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-box__val" style="color: var(--crimson);">42 → 98</div>
-              <div class="stat-box__lbl">Audit score before push</div>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <section class="band" id="journey">
-        <div class="section-head">
-          <div class="card-kicker">Interactive Walkthrough</div>
-          <h2 data-scramble="From exposed .env to clean pre-launch audit.">From exposed .env to clean pre-launch audit.</h2>
-          <p>
-            Scroll through the four stages or click any step to watch how Vault Cloaking, security scanning, and MCP auto-remediation work together.
-          </p>
-        </div>
-
-        <div class="story-grid">
-          <div>
-            <div class="stage-pills" id="stage-pills">
-              <button class="stage-pill is-active" data-stage="0" type="button">01 Threat</button>
-              <button class="stage-pill" data-stage="1" type="button">02 Cloak</button>
-              <button class="stage-pill" data-stage="2" type="button">03 Audit</button>
-              <button class="stage-pill" data-stage="3" type="button">04 MCP Fix</button>
-            </div>
-
-            <div class="story-steps">
-              <article class="story-step is-active" data-stage="0">
-                <div class="story-step__tag">STAGE 01 · THREAT</div>
-                <h3>Live keys sitting in plaintext .env</h3>
-                <p>
-                  Stripe secret keys, Supabase service tokens, and webhook signing secrets sit right next to your source code where agents and scripts can read them.
-                </p>
-              </article>
-
-              <article class="story-step" data-stage="1">
-                <div class="story-step__tag">STAGE 02 · CLOAK</div>
-                <h3>Move real keys to Keychain, leave shadow tokens</h3>
-                <p>
-                  <code>vibeshield init --cloak</code> stores real credentials in your OS Keychain and writes <code>vs_cloak_*</code> placeholders to <code>.env</code> so agents never see live keys.
-                </p>
-              </article>
-
-              <article class="story-step" data-stage="2">
-                <div class="story-step__tag">STAGE 03 · AUDIT</div>
-                <h3>Score web apps before shipping</h3>
-                <p>
-                  <code>vibeshield scan</code> checks frontend bundles and API routes for leaked secrets, unverified webhooks, and missing route auth, scoring readiness from 0 to 100.
-                </p>
-              </article>
-
-              <article class="story-step" data-stage="3">
-                <div class="story-step__tag">STAGE 04 · MCP FIX</div>
-                <h3>Catch flaws before the agent finishes</h3>
-                <p>
-                  Expose <code>vibeshield mcp</code> to your coding agent so high-risk routes and unverified webhooks get flagged and patched in the same session.
-                </p>
-              </article>
-            </div>
-          </div>
-
-          <div class="sticky-lab">
-            <div class="tilt-card env-card" id="env-playground" data-tilt>
-              <div class="env-header">
-                <div class="env-title">
-                  <span>.env Playground</span>
-                  <span class="badge-crit" id="env-status-badge">UNCLOAKED</span>
-                </div>
-                <button class="cloak-toggle-btn" id="cloak-toggle" type="button" aria-pressed="false">
-                  Cloak Secrets
-                </button>
-              </div>
-              <div class="env-lines" id="env-lines"></div>
-            </div>
-
-            <div class="term-card">
-              <div class="term-bar">
-                <div class="term-tabs" role="tablist" aria-label="Terminal output mode">
-                  <button class="term-tab is-active" role="tab" aria-selected="true" data-term-tab="scan">scan</button>
-                  <button class="term-tab" role="tab" aria-selected="false" data-term-tab="cloak">cloak</button>
-                  <button class="term-tab" role="tab" aria-selected="false" data-term-tab="mcp">mcp</button>
-                </div>
-                <button class="fix-btn" id="simulate-fix-btn" type="button">Simulate MCP Fix →</button>
-              </div>
-              <div class="term-body" id="term-output"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="configurator">
-        <div class="section-head">
-          <div class="card-kicker">Live Risk &amp; Setup Configurator</div>
-          <h2 data-scramble="Check your vibe-code exposure.">Check your vibe-code exposure.</h2>
-          <p>
-            Pick your stack, agent workflow, and current habits to see an estimated exposure score and tailored command.
-          </p>
-        </div>
-
-        <div class="config-grid">
-          <div class="tilt-card config-panel" data-tilt>
-            <div class="config-group">
-              <span class="config-label">1. Primary Stack</span>
-              <div class="chip-row" id="stack-chips">
-                <button class="chip-btn is-selected" data-stack="Next.js + API Routes" type="button">Next.js</button>
-                <button class="chip-btn" data-stack="FastAPI + Python" type="button">FastAPI</button>
-                <button class="chip-btn" data-stack="Node + Express" type="button">Node / Express</button>
-              </div>
-            </div>
-
-            <div class="config-group">
-              <span class="config-label">2. Coding Agent</span>
-              <div class="chip-row" id="agent-chips">
-                <button class="chip-btn is-selected" data-agent="Cursor / Windsurf" type="button">Cursor</button>
-                <button class="chip-btn" data-agent="Claude Code / OpenCode" type="button">Claude / OpenCode</button>
-                <button class="chip-btn" data-agent="Copilot / Antigravity" type="button">Copilot / Antigravity</button>
-              </div>
-            </div>
-
-            <div class="config-group">
-              <span class="config-label">3. Current Repo Habits</span>
-              <div class="check-list" id="habit-checks">
-                <label class="check-item">
-                  <input type="checkbox" value="plaintext_env" checked />
-                  <span>Real API &amp; webhook keys sit in plaintext <code>.env</code></span>
-                </label>
-                <label class="check-item">
-                  <input type="checkbox" value="no_webhook_sig" checked />
-                  <span>Webhook endpoints parse JSON without signature checks</span>
-                </label>
-                <label class="check-item">
-                  <input type="checkbox" value="unprotected_routes" />
-                  <span>Some <code>/api/*</code> routes ship before auth middleware</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="tilt-card config-panel" data-tilt>
-            <div class="result-meter">
-              <div>
-                <div class="card-kicker" style="margin-bottom: 2px;">Estimated Launch Readiness</div>
-                <strong id="cfg-grade" style="font-size: 1.2rem;">Grade F — High Exposure</strong>
-              </div>
-              <div id="cfg-score" style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--crimson);">
-                42 / 100
-              </div>
-            </div>
-
-            <p id="cfg-summary" style="margin: 0 0 14px; font-size: 0.92rem; color: var(--muted);"></p>
-
-            <div class="cmd-box" style="margin-bottom: 12px;">
-              <code class="cmd-text" id="cfg-cmd"></code>
-              <button class="copy-btn" id="copy-cfg-cmd" type="button">Copy</button>
-            </div>
-
-            <div class="meta-note" id="cfg-footer-note"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="features">
-        <div class="features-3">
-          <article class="tilt-card feat-card" data-tilt>
-            <div class="feat-num">01 · VAULT CLOAKING</div>
-            <h3>OS Keychain + Shadow Tokens</h3>
-            <p>
-              Keeps real credentials in your system keychain while writing non-secret <code>vs_cloak_*</code> tokens into <code>.env</code> for safer agent sessions.
-            </p>
-          </article>
-
-          <article class="tilt-card feat-card" data-tilt>
-            <div class="feat-num">02 · PRE-LAUNCH AUDIT</div>
-            <h3>0–100 Readiness Score</h3>
-            <p>
-              Scans frontends and APIs for exposed secrets, missing auth on routes, and unverified webhooks before you deploy.
-            </p>
-          </article>
-
-          <article class="tilt-card feat-card" data-tilt>
-            <div class="feat-num">03 · NATIVE MCP SERVER</div>
-            <h3>Inline Agent Guardrails</h3>
-            <p>
-              Run <code>vibeshield mcp</code> so AI coding assistants can audit changes and remediate high-risk flaws before wrapping up.
-            </p>
-          </article>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer>
-    <div class="container footer__inner">
-      <div>vibeshield · Open Source · MIT License</div>
-      <div class="footer__links">
-        <a href="https://https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#journey">Cloak &amp; Audit</a>
-        <a href="#configurator">Risk Check</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      const INSTALL_CMDS = {
-        uvx: "uvx --from git+https://https://github.com vibeshield scan",
-        pip: "pip install git+https://github.com && vibeshield init --cloak",
-        mcp: '{"mcpServers":{"vibeshield":{"command":"vibeshield","args":["mcp"]}}}'
-      };
-
-      const ENV_ENTRIES = [
-        {
-          key: "STRIPE_SECRET_KEY",
-          raw: "sk_example_placeholder_998877",
-          cloaked: "vs_cloak_8f9a2b4c1d7e3a6f",
-          secret: true
-        },
-        {
-          key: "SUPABASE_SERVICE_ROLE_KEY",
-          raw: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.live_99a8b7",
-          cloaked: "vs_cloak_3d7c1e9a5b2f8c4d",
-          secret: true
-        },
-        {
-          key: "NEXT_PUBLIC_APP_URL",
-          raw: "http://localhost:3000",
-          cloaked: "http://localhost:3000",
-          secret: false
-        }
-      ];
-
-      // Optional subtle Web Audio micro-SFX
-      let sfxEnabled = false;
-      let audioCtx = null;
-
-      function playTone(type) {
-        if (!sfxEnabled) return;
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            audioCtx = new Ctx();
-          }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-          }
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          if (type === "cloak") {
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
-            gain.gain.setValueAtTime(0.05, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-          } else if (type === "alert") {
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(165, now + 0.08);
-            gain.gain.setValueAtTime(0.03, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          } else {
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(640, now);
-            osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
-            gain.gain.setValueAtTime(0.045, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          }
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.11);
-        } catch (_) {
-          // Ignore audio errors when autoplay/context is restricted
-        }
-      }
-
-      const sfxToggle = document.getElementById("sfx-toggle");
-      sfxToggle.addEventListener("click", () => {
-        sfxEnabled = !sfxEnabled;
-        sfxToggle.classList.toggle("is-on", sfxEnabled);
-        sfxToggle.setAttribute("aria-pressed", String(sfxEnabled));
-        sfxToggle.innerHTML = sfxEnabled ? "<span>SFX: ON</span>" : "<span>SFX: OFF</span>";
-        if (sfxEnabled) playTone("click");
-      });
-
-      // Mascot state controller
-      const mascotSpeech = document.getElementById("mascot-speech");
-      const pawLeft = document.getElementById("mg-paw-left");
-      const pawRight = document.getElementById("mg-paw-right");
-      const pupilLeft = document.getElementById("mg-pupil-left");
-      const pupilRight = document.getElementById("mg-pupil-right");
-      const happyLeft = document.getElementById("mg-happy-left");
-      const happyRight = document.getElementById("mg-happy-right");
-      const eyeLeftPupilGroup = document.querySelector("#mg-eye-left #mg-pupil-left");
-      const eyeRightPupilGroup = document.querySelector("#mg-eye-right #mg-pupil-right");
-      const eyeLeftWhite = document.querySelector("#mg-eye-left circle:first-child");
-      const eyeRightWhite = document.querySelector("#mg-eye-right circle:first-child");
-      const alertBadge = document.getElementById("mg-alert");
-      const headGroup = document.getElementById("mg-head");
-
-      let isCloaked = false;
-      let isEnvHovered = false;
-      let isAlertHovered = false;
-      let isHappyHovered = false;
-      let happyTimer = null;
-
-      function syncMascotReaction() {
-        const coveringEyes = isCloaked || isEnvHovered;
-
-        pawLeft.setAttribute("transform", coveringEyes ? "translate(0, 2)" : "translate(0, 38)");
-        pawRight.setAttribute("transform", coveringEyes ? "translate(0, 2)" : "translate(0, 38)");
-
-        alertBadge.setAttribute("opacity", isAlertHovered && !coveringEyes ? "1" : "0");
-
-        const showHappy = isHappyHovered && !coveringEyes && !isAlertHovered;
-        happyLeft.setAttribute("opacity", showHappy ? "1" : "0");
-        happyRight.setAttribute("opacity", showHappy ? "1" : "0");
-        const eyeDisplay = showHappy ? "0" : "1";
-        eyeLeftWhite.setAttribute("opacity", eyeDisplay);
-        eyeRightWhite.setAttribute("opacity", eyeDisplay);
-        eyeLeftPupilGroup.setAttribute("opacity", eyeDisplay);
-        eyeRightPupilGroup.setAttribute("opacity", eyeDisplay);
-
-        mascotSpeech.classList.remove("is-visible", "is-cloak", "is-alert", "is-happy");
-        if (coveringEyes) {
-          mascotSpeech.textContent = "I can't see your secrets!";
-          mascotSpeech.classList.add("is-visible", "is-cloak");
-        } else if (isAlertHovered) {
-          mascotSpeech.textContent = "CRITICAL flaw spotted!";
-          mascotSpeech.classList.add("is-visible", "is-alert");
-        } else if (showHappy) {
-          mascotSpeech.textContent = "^ ^ Vault approved!";
-          mascotSpeech.classList.add("is-visible", "is-happy");
-        }
-      }
-
-      function triggerHappyMoment() {
-        isHappyHovered = true;
-        syncMascotReaction();
-        clearTimeout(happyTimer);
-        happyTimer = setTimeout(() => {
-          isHappyHovered = false;
-          syncMascotReaction();
-        }, 1200);
-      }
-
-      // Smooth 60fps cursor tracking (with touch fallback)
-      let targetX = window.innerWidth * 0.5;
-      let targetY = window.innerHeight * 0.3;
-      let currentX = targetX;
-      let currentY = targetY;
-      const svgEl = document.getElementById("vault-guard");
-
-      window.addEventListener("mousemove", (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-      }, { passive: true });
-
-      window.addEventListener("touchmove", (e) => {
-        if (e.touches && e.touches[0]) {
-          targetX = e.touches[0].clientX;
-          targetY = e.touches[0].clientY;
-        }
-      }, { passive: true });
-
-      function animateMascot() {
-        currentX += (targetX - currentX) * 0.14;
-        currentY += (targetY - currentY) * 0.14;
-
-        const rect = svgEl.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height * 0.52;
-
-        const dx = currentX - centerX;
-        const dy = currentY - centerY;
-        const dist = Math.hypot(dx, dy) || 1;
-        const nx = dx / dist;
-        const ny = dy / dist;
-
-        const pupilOffsetX = nx * 3.1;
-        const pupilOffsetY = ny * 2.4;
-
-        pupilLeft.setAttribute("cx", (52 + pupilOffsetX).toFixed(2));
-        pupilLeft.setAttribute("cy", (51 + pupilOffsetY).toFixed(2));
-        pupilRight.setAttribute("cx", (88 + pupilOffsetX).toFixed(2));
-        pupilRight.setAttribute("cy", (51 + pupilOffsetY).toFixed(2));
-
-        const headShiftX = nx * 2.2;
-        const headShiftY = ny * 1.4;
-        headGroup.setAttribute("transform", `translate(${headShiftX.toFixed(2)}, ${headShiftY.toFixed(2)})`);
-
-        requestAnimationFrame(animateMascot);
-      }
-      requestAnimationFrame(animateMascot);
-
-      // Install switcher + copy
-      const heroCmdEl = document.getElementById("hero-cmd");
-      const copyHeroBtn = document.getElementById("copy-hero-cmd");
-      const heroGhBtn = document.getElementById("hero-gh-btn");
-
-      document.querySelectorAll(".pill-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".pill-tab").forEach((t) => {
-            t.classList.remove("is-active");
-            t.setAttribute("aria-selected", "false");
-          });
-          tab.classList.add("is-active");
-          tab.setAttribute("aria-selected", "true");
-          const key = tab.getAttribute("data-cmd-key");
-          heroCmdEl.textContent = INSTALL_CMDS[key] || INSTALL_CMDS.uvx;
-          playTone("click");
-        });
-      });
-
-      function copyText(text, btnEl) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).catch(() => {});
-        }
-        const prev = btnEl.textContent;
-        btnEl.textContent = "Copied!";
-        btnEl.classList.add("is-copied");
-        triggerHappyMoment();
-        playTone("click");
-        setTimeout(() => {
-          btnEl.textContent = prev;
-          btnEl.classList.remove("is-copied");
-        }, 1200);
-      }
-
-      copyHeroBtn.addEventListener("click", () => copyText(heroCmdEl.textContent, copyHeroBtn));
-
-      heroGhBtn.addEventListener("mouseenter", () => {
-        isHappyHovered = true;
-        syncMascotReaction();
-      });
-      heroGhBtn.addEventListener("mouseleave", () => {
-        isHappyHovered = false;
-        syncMascotReaction();
-      });
-      heroGhBtn.addEventListener("click", () => playTone("click"));
-
-      // .env Cloak Playground
-      const envLinesEl = document.getElementById("env-lines");
-      const cloakToggleBtn = document.getElementById("cloak-toggle");
-      const envStatusBadge = document.getElementById("env-status-badge");
-      const envPlayground = document.getElementById("env-playground");
-
-      function renderEnv() {
-        envLinesEl.innerHTML = ENV_ENTRIES.map((item) => {
-          let valClass = "env-val--safe";
-          let displayVal = item.raw;
-          if (item.secret) {
-            if (isCloaked) {
-              valClass = "env-val--cloaked";
-              displayVal = item.cloaked;
-            } else {
-              valClass = "env-val--raw";
-              displayVal = item.raw;
-            }
-          }
-          return `
-            <div class="env-line">
-              <span class="env-key">${item.key}</span>
-              <span class="${valClass}">${displayVal}</span>
-            </div>
-          `;
-        }).join("");
-
-        if (isCloaked) {
-          cloakToggleBtn.textContent = "Secrets Cloaked ✓";
-          cloakToggleBtn.classList.add("is-cloaked");
-          cloakToggleBtn.setAttribute("aria-pressed", "true");
-          envStatusBadge.textContent = "CLOAKED";
-          envStatusBadge.className = "badge-pass";
-        } else {
-          cloakToggleBtn.textContent = "Cloak Secrets";
-          cloakToggleBtn.classList.remove("is-cloaked");
-          cloakToggleBtn.setAttribute("aria-pressed", "false");
-          envStatusBadge.textContent = "UNCLOAKED";
-          envStatusBadge.className = "badge-crit";
-        }
-        syncMascotReaction();
-      }
-
-      cloakToggleBtn.addEventListener("click", () => {
-        isCloaked = !isCloaked;
-        playTone("cloak");
-        renderEnv();
-      });
-
-      envPlayground.addEventListener("mouseenter", () => {
-        isEnvHovered = true;
-        syncMascotReaction();
-      });
-      envPlayground.addEventListener("mouseleave", () => {
-        isEnvHovered = false;
-        syncMascotReaction();
-      });
-
-      renderEnv();
-
-      // 3-Tab Terminal + Simulate MCP Fix
-      const termOutputEl = document.getElementById("term-output");
-      const simulateFixBtn = document.getElementById("simulate-fix-btn");
-      let activeTermTab = "scan";
-      let isFixed = false;
-
-      function bindCriticalHover() {
-        termOutputEl.querySelectorAll(".finding-row.is-critical").forEach((row) => {
-          row.addEventListener("mouseenter", () => {
-            isAlertHovered = true;
-            syncMascotReaction();
-            playTone("alert");
-          });
-          row.addEventListener("mouseleave", () => {
-            isAlertHovered = false;
-            syncMascotReaction();
-          });
-        });
-      }
-
-      function renderTerminal() {
-        const score = isFixed ? 98 : 42;
-        const grade = isFixed ? "Grade A" : "Grade F";
-        const scoreClass = isFixed ? "is-good" : "is-bad";
-
-        if (activeTermTab === "scan") {
-          termOutputEl.innerHTML = `
-            <div style="margin-bottom: 10px;">
-              <span style="color:#94A3B8;">$</span> vibeshield scan<br/>
-              Launch Readiness Score: <span class="score-pill ${scoreClass}">${score}/100 (${grade})</span>
-            </div>
-            <div class="finding-row ${isFixed ? "" : "is-critical"}">
-              <span class="${isFixed ? "badge-pass" : "badge-crit"}">${isFixed ? "FIXED" : "CRITICAL"}</span>
-              <span>${isFixed ? "Cloaked secret in page.tsx:1 -> OS Keychain" : "Public secret leak in page.tsx:1"}</span>
-            </div>
-            <div class="finding-row ${isFixed ? "" : "is-critical"}">
-              <span class="${isFixed ? "badge-pass" : "badge-crit"}">${isFixed ? "FIXED" : "CRITICAL"}</span>
-              <span>${isFixed ? "Webhook signature verified in webhook.ts:7" : "Unverified webhook in webhook.ts:7"}</span>
-            </div>
-            <div class="finding-row">
-              <span class="${isFixed ? "badge-pass" : "badge-high"}">${isFixed ? "PATCHED" : "HIGH"}</span>
-              <span>${isFixed ? "Session guard added to api/users/route.ts:1" : "Missing route auth in api/users/route.ts:1"}</span>
-            </div>
-          `;
-        } else if (activeTermTab === "cloak") {
-          termOutputEl.innerHTML = `
-            <div style="margin-bottom: 8px;">
-              <span style="color:#94A3B8;">$</span> vibeshield init --cloak
-            </div>
-            <div><span class="badge-pass">VAULT</span> Stored STRIPE_SECRET_KEY in OS Keychain</div>
-            <div><span class="badge-pass">VAULT</span> Stored SUPABASE_SERVICE_ROLE_KEY in OS Keychain</div>
-            <div><span class="badge-pass">.ENV</span> Wrote vs_cloak_* shadow tokens to disk</div>
-            <div style="margin-top: 8px; color: #94A3B8;">Coding assistants see non-sensitive shadow tokens.</div>
-          `;
-        } else {
-          termOutputEl.innerHTML = `
-            <div style="margin-bottom: 8px;">
-              <span style="color:#94A3B8;">$</span> vibeshield mcp
-            </div>
-            <div><span class="badge-pass">MCP</span> Listening on stdio · tool: audit_and_remediate</div>
-            <div><span class="badge-pass">HOOK</span> Pre-finish check active on modified files</div>
-            <div style="margin-top: 8px; color: ${isFixed ? "#6EE7B7" : "#FCD34D"};">
-              Status: ${isFixed ? "All high-risk findings resolved (98/100)" : "2 CRITICAL & 1 HIGH pending remediation"}
-            </div>
-          `;
-        }
-        bindCriticalHover();
-      }
-
-      document.querySelectorAll(".term-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".term-tab").forEach((t) => {
-            t.classList.remove("is-active");
-            t.setAttribute("aria-selected", "false");
-          });
-          tab.classList.add("is-active");
-          tab.setAttribute("aria-selected", "true");
-          activeTermTab = tab.getAttribute("data-term-tab");
-          playTone("click");
-          renderTerminal();
-        });
-      });
-
-      simulateFixBtn.addEventListener("click", () => {
-        isFixed = !isFixed;
-        if (isFixed) {
-          isCloaked = true;
-          renderEnv();
-          triggerHappyMoment();
-          simulateFixBtn.textContent = "Reset Audit (42/100)";
-        } else {
-          simulateFixBtn.textContent = "Simulate MCP Fix →";
-        }
-        playTone("click");
-        renderTerminal();
-      });
-
-      renderTerminal();
-
-      // Scroll-driven storytelling + progress rail
-      const railBar = document.getElementById("scroll-rail-bar");
-      const storySteps = Array.from(document.querySelectorAll(".story-step"));
-      const stagePills = Array.from(document.querySelectorAll(".stage-pill"));
-
-      function setActiveStage(index) {
-        storySteps.forEach((step, i) => {
-          step.classList.toggle("is-active", i === index);
-        });
-        stagePills.forEach((pill, i) => {
-          pill.classList.toggle("is-active", i === index);
-        });
-      }
-
-      stagePills.forEach((pill, idx) => {
-        pill.addEventListener("click", () => {
-          setActiveStage(idx);
-          storySteps[idx].scrollIntoView({ behavior: "smooth", block: "center" });
-          playTone("click");
-        });
-      });
-
-      storySteps.forEach((step, idx) => {
-        step.addEventListener("click", () => {
-          setActiveStage(idx);
-          playTone("click");
-        });
-      });
-
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                const idx = Number(entry.target.getAttribute("data-stage"));
-                if (!Number.isNaN(idx)) setActiveStage(idx);
-              }
-            });
-          },
-          { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
-        );
-        storySteps.forEach((step) => observer.observe(step));
-      }
-
-      window.addEventListener("scroll", () => {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - doc.clientHeight;
-        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        railBar.style.width = pct.toFixed(1) + "%";
-      }, { passive: true });
-
-      // Text scramble reaction on hover & section reveal
-      const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@*";
-
-      function scrambleElement(el) {
-        const finalText = el.getAttribute("data-scramble") || el.textContent;
-        let frame = 0;
-        const totalFrames = 14;
-        clearInterval(el._scrambleTimer);
-        el._scrambleTimer = setInterval(() => {
-          frame++;
-          const progress = frame / totalFrames;
-          const out = finalText
-            .split("")
-            .map((ch, i) => {
-              if (ch === " ") return " ";
-              if (i / finalText.length < progress) return finalText[i];
-              return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-            })
-            .join("");
-          el.textContent = out;
-          if (frame >= totalFrames) {
-            clearInterval(el._scrambleTimer);
-            el.textContent = finalText;
-          }
-        }, 22);
-      }
-
-      document.querySelectorAll("[data-scramble]").forEach((el) => {
-        el.addEventListener("mouseenter", () => scrambleElement(el));
-      });
-
-      // Subtle 3D card tilt + light shine
-      document.querySelectorAll("[data-tilt]").forEach((card) => {
-        card.addEventListener("mousemove", (e) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          const rotY = (px - 0.5) * 6;
-          const rotX = (0.5 - py) * 6;
-          card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-          card.style.setProperty("--shine-x", `${(px * 100).toFixed(1)}%`);
-          card.style.setProperty("--shine-y", `${(py * 100).toFixed(1)}%`);
-        });
-
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = "";
-        });
-      });
-
-      // Live Risk & Setup Configurator
-      let selectedStack = "Next.js + API Routes";
-      let selectedAgent = "Cursor / Windsurf";
-      const cfgScoreEl = document.getElementById("cfg-score");
-      const cfgGradeEl = document.getElementById("cfg-grade");
-      const cfgSummaryEl = document.getElementById("cfg-summary");
-      const cfgCmdEl = document.getElementById("cfg-cmd");
-      const cfgNoteEl = document.getElementById("cfg-footer-note");
-      const copyCfgBtn = document.getElementById("copy-cfg-cmd");
-
-      function updateConfigurator() {
-        const checked = Array.from(document.querySelectorAll("#habit-checks input:checked")).map((c) => c.value);
-        let penalty = 0;
-        if (checked.includes("plaintext_env")) penalty += 26;
-        if (checked.includes("no_webhook_sig")) penalty += 18;
-        if (checked.includes("unprotected_routes")) penalty += 14;
-
-        const score = Math.max(24, 100 - penalty);
-        cfgScoreEl.textContent = `${score} / 100`;
-
-        if (score >= 85) {
-          cfgScoreEl.style.color = "var(--emerald)";
-          cfgGradeEl.textContent = "Grade A — Solid Baseline";
-        } else if (score >= 60) {
-          cfgScoreEl.style.color = "var(--amber)";
-          cfgGradeEl.textContent = "Grade C — Needs Hardening";
-        } else {
-          cfgScoreEl.style.color = "var(--crimson)";
-          cfgGradeEl.textContent = "Grade F — High Exposure";
-        }
-
-        cfgSummaryEl.textContent = `For ${selectedStack} with ${selectedAgent}: cloak live credentials first, then run a pre-launch audit before pushing.`;
-        cfgCmdEl.textContent = `vibeshield init --cloak && vibeshield scan`;
-        cfgNoteEl.textContent = `Tip: Add vibeshield mcp to ${selectedAgent} so fixes run inline before tasks finish.`;
-      }
-
-      document.querySelectorAll("#stack-chips .chip-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#stack-chips .chip-btn").forEach((b) => b.classList.remove("is-selected"));
-          btn.classList.add("is-selected");
-          selectedStack = btn.getAttribute("data-stack");
-          playTone("click");
-          updateConfigurator();
-        });
-      });
-
-      document.querySelectorAll("#agent-chips .chip-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#agent-chips .chip-btn").forEach((b) => b.classList.remove("is-selected"));
-          btn.classList.add("is-selected");
-          selectedAgent = btn.getAttribute("data-agent");
-          playTone("click");
-          updateConfigurator();
-        });
-      });
-
-      document.querySelectorAll("#habit-checks input").forEach((inp) => {
-        inp.addEventListener("change", () => {
-          playTone("click");
-          updateConfigurator();
-        });
-      });
-
-      copyCfgBtn.addEventListener("click", () => copyText(cfgCmdEl.textContent, copyCfgBtn));
-
-      updateConfigurator();
-    })();
-  </script>
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail__bar" id="scroll-rail-bar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#top">
+        <span>vibeshield</span>
+        <span class="brand__badge">CLI + MCP</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary">
+        <a class="nav-link" href="#journey">Workflow</a>
+        <a class="nav-link" href="#configurator">Risk Check</a>
+        <a class="nav-link" href="https://https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="sfx-btn" id="sfx-toggle" type="button" aria-pressed="false">
+          <span>SFX: OFF</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow__dot"></span>
+            <span>LOCAL-FIRST · OPEN SOURCE · ZERO CLOUD UPLOAD</span>
+          </div>
+          <h1 data-scramble="Let AI build your app. Not steal your secrets.">Let AI build your app. Not steal your secrets.</h1>
+          <p class="hero__sub">
+            Cloak .env keys in your OS Keychain and run pre-launch security audits in one command.
+          </p>
+
+          <div class="mascot-stage">
+            <div class="mascot-wrap" aria-hidden="true">
+              <div class="mascot-speech" id="mascot-speech">I can't see your secrets!</div>
+              <svg id="vault-guard" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ears -->
+                <path d="M26 32 L18 12 L42 22 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M114 32 L122 12 L98 22 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Head / Shield Dome -->
+                <g id="mg-head">
+                  <rect x="24" y="20" width="92" height="62" rx="22" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                  <!-- Shield crest badge on forehead -->
+                  <path d="M70 12 L80 16 V24 C80 30 75 34 70 36 C65 34 60 30 60 24 V16 L70 12 Z" fill="#10B981" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+
+                  <!-- Visor / Eye sockets -->
+                  <rect x="34" y="38" width="72" height="26" rx="12" fill="#0F172A"/>
+
+                  <!-- Left Eye -->
+                  <g id="mg-eye-left">
+                    <circle cx="52" cy="51" r="8" fill="#F8FAFC"/>
+                    <circle id="mg-pupil-left" cx="52" cy="51" r="4" fill="#0F172A"/>
+                    <circle cx="50.5" cy="49.5" r="1.4" fill="#FFFFFF"/>
+                    <!-- Happy arc (hidden unless happy) -->
+                    <path id="mg-happy-left" d="M45 53 Q52 45 59 53" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0"/>
+                  </g>
+
+                  <!-- Right Eye -->
+                  <g id="mg-eye-right">
+                    <circle cx="88" cy="51" r="8" fill="#F8FAFC"/>
+                    <circle id="mg-pupil-right" cx="88" cy="51" r="4" fill="#0F172A"/>
+                    <circle cx="86.5" cy="49.5" r="1.4" fill="#FFFFFF"/>
+                    <!-- Happy arc (hidden unless happy) -->
+                    <path id="mg-happy-right" d="M81 53 Q88 45 95 53" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0"/>
+                  </g>
+
+                  <!-- Mouth -->
+                  <path id="mg-mouth" d="M64 71 Q70 75 76 71" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+
+                  <!-- Alert Badge (! in amber/crimson) -->
+                  <g id="mg-alert" opacity="0" transform="translate(96, 8)">
+                    <circle cx="14" cy="14" r="12" fill="#EF4444" stroke="#0F172A" stroke-width="2.4"/>
+                    <rect x="12.6" y="7" width="2.8" height="9" rx="1.4" fill="#FFFFFF"/>
+                    <circle cx="14" cy="19.5" r="1.7" fill="#FFFFFF"/>
+                  </g>
+                </g>
+
+                <!-- Mechanical Shield Paws (cover eyes on cloak/hover .env) -->
+                <g id="mg-paw-left" transform="translate(0, 38)">
+                  <rect x="28" y="34" width="36" height="22" rx="10" fill="#10B981" stroke="#0F172A" stroke-width="2.8"/>
+                  <line x1="40" y1="36" x2="40" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="52" y1="36" x2="52" y2="54" stroke="#0F172A" stroke-width="2"/>
+                </g>
+                <g id="mg-paw-right" transform="translate(0, 38)">
+                  <rect x="76" y="34" width="36" height="22" rx="10" fill="#10B981" stroke="#0F172A" stroke-width="2.8"/>
+                  <line x1="88" y1="36" x2="88" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="100" y1="36" x2="100" y2="54" stroke="#0F172A" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="tilt-card hero-card" data-tilt>
+              <div class="switcher-tabs" role="tablist" aria-label="Install method">
+                <button class="pill-tab is-active" role="tab" aria-selected="true" data-cmd-key="uvx">uvx</button>
+                <button class="pill-tab" role="tab" aria-selected="false" data-cmd-key="pip">pip</button>
+                <button class="pill-tab" role="tab" aria-selected="false" data-cmd-key="mcp">MCP JSON</button>
+              </div>
+
+              <div class="cmd-box">
+                <code class="cmd-text" id="hero-cmd">uvx --from git+https://https://github.com vibeshield scan</code>
+                <button class="copy-btn" id="copy-hero-cmd" type="button">Copy</button>
+              </div>
+
+              <div class="cta-row">
+                <a class="gh-btn" id="hero-gh-btn" href="https://https://github.com" target="_blank" rel="noopener noreferrer">
+                  <span>Download &amp; Star on GitHub ★</span>
+                </a>
+                <span class="meta-note">Works with Cursor, Claude Code, OpenCode &amp; Antigravity</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="tilt-card hero-side-card" data-tilt>
+          <div class="card-kicker">Why it exists</div>
+          <h2>Agents read what sits on disk.</h2>
+          <p>
+            When you ask an AI coding assistant to debug auth or wire a webhook, any plaintext key inside
+            <code>.env</code> is fair game for context windows, logs, or accidental commits.
+          </p>
+          <div class="mini-stats">
+            <div class="stat-box">
+              <div class="stat-box__val" style="color: var(--emerald);">OS Keychain</div>
+              <div class="stat-box__lbl">Real secrets stay locked</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__val" style="color: var(--crimson);">42 → 98</div>
+              <div class="stat-box__lbl">Audit score before push</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="band" id="journey">
+        <div class="section-head">
+          <div class="card-kicker">Interactive Walkthrough</div>
+          <h2 data-scramble="From exposed .env to clean pre-launch audit.">From exposed .env to clean pre-launch audit.</h2>
+          <p>
+            Scroll through the four stages or click any step to watch how Vault Cloaking, security scanning, and MCP auto-remediation work together.
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <div>
+            <div class="stage-pills" id="stage-pills">
+              <button class="stage-pill is-active" data-stage="0" type="button">01 Threat</button>
+              <button class="stage-pill" data-stage="1" type="button">02 Cloak</button>
+              <button class="stage-pill" data-stage="2" type="button">03 Audit</button>
+              <button class="stage-pill" data-stage="3" type="button">04 MCP Fix</button>
+            </div>
+
+            <div class="story-steps">
+              <article class="story-step is-active" data-stage="0">
+                <div class="story-step__tag">STAGE 01 · THREAT</div>
+                <h3>Live keys sitting in plaintext .env</h3>
+                <p>
+                  Stripe secret keys, Supabase service tokens, and webhook signing secrets sit right next to your source code where agents and scripts can read them.
+                </p>
+              </article>
+
+              <article class="story-step" data-stage="1">
+                <div class="story-step__tag">STAGE 02 · CLOAK</div>
+                <h3>Move real keys to Keychain, leave shadow tokens</h3>
+                <p>
+                  <code>vibeshield init --cloak</code> stores real credentials in your OS Keychain and writes <code>vs_cloak_*</code> placeholders to <code>.env</code> so agents never see live keys.
+                </p>
+              </article>
+
+              <article class="story-step" data-stage="2">
+                <div class="story-step__tag">STAGE 03 · AUDIT</div>
+                <h3>Score web apps before shipping</h3>
+                <p>
+                  <code>vibeshield scan</code> checks frontend bundles and API routes for leaked secrets, unverified webhooks, and missing route auth, scoring readiness from 0 to 100.
+                </p>
+              </article>
+
+              <article class="story-step" data-stage="3">
+                <div class="story-step__tag">STAGE 04 · MCP FIX</div>
+                <h3>Catch flaws before the agent finishes</h3>
+                <p>
+                  Expose <code>vibeshield mcp</code> to your coding agent so high-risk routes and unverified webhooks get flagged and patched in the same session.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="sticky-lab">
+            <div class="tilt-card env-card" id="env-playground" data-tilt>
+              <div class="env-header">
+                <div class="env-title">
+                  <span>.env Playground</span>
+                  <span class="badge-crit" id="env-status-badge">UNCLOAKED</span>
+                </div>
+                <button class="cloak-toggle-btn" id="cloak-toggle" type="button" aria-pressed="false">
+                  Cloak Secrets
+                </button>
+              </div>
+              <div class="env-lines" id="env-lines"></div>
+            </div>
+
+            <div class="term-card">
+              <div class="term-bar">
+                <div class="term-tabs" role="tablist" aria-label="Terminal output mode">
+                  <button class="term-tab is-active" role="tab" aria-selected="true" data-term-tab="scan">scan</button>
+                  <button class="term-tab" role="tab" aria-selected="false" data-term-tab="cloak">cloak</button>
+                  <button class="term-tab" role="tab" aria-selected="false" data-term-tab="mcp">mcp</button>
+                </div>
+                <button class="fix-btn" id="simulate-fix-btn" type="button">Simulate MCP Fix →</button>
+              </div>
+              <div class="term-body" id="term-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="configurator">
+        <div class="section-head">
+          <div class="card-kicker">Live Risk &amp; Setup Configurator</div>
+          <h2 data-scramble="Check your vibe-code exposure.">Check your vibe-code exposure.</h2>
+          <p>
+            Pick your stack, agent workflow, and current habits to see an estimated exposure score and tailored command.
+          </p>
+        </div>
+
+        <div class="config-grid">
+          <div class="tilt-card config-panel" data-tilt>
+            <div class="config-group">
+              <span class="config-label">1. Primary Stack</span>
+              <div class="chip-row" id="stack-chips">
+                <button class="chip-btn is-selected" data-stack="Next.js + API Routes" type="button">Next.js</button>
+                <button class="chip-btn" data-stack="FastAPI + Python" type="button">FastAPI</button>
+                <button class="chip-btn" data-stack="Node + Express" type="button">Node / Express</button>
+              </div>
+            </div>
+
+            <div class="config-group">
+              <span class="config-label">2. Coding Agent</span>
+              <div class="chip-row" id="agent-chips">
+                <button class="chip-btn is-selected" data-agent="Cursor / Windsurf" type="button">Cursor</button>
+                <button class="chip-btn" data-agent="Claude Code / OpenCode" type="button">Claude / OpenCode</button>
+                <button class="chip-btn" data-agent="Copilot / Antigravity" type="button">Copilot / Antigravity</button>
+              </div>
+            </div>
+
+            <div class="config-group">
+              <span class="config-label">3. Current Repo Habits</span>
+              <div class="check-list" id="habit-checks">
+                <label class="check-item">
+                  <input type="checkbox" value="plaintext_env" checked />
+                  <span>Real API &amp; webhook keys sit in plaintext <code>.env</code></span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" value="no_webhook_sig" checked />
+                  <span>Webhook endpoints parse JSON without signature checks</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" value="unprotected_routes" />
+                  <span>Some <code>/api/*</code> routes ship before auth middleware</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="tilt-card config-panel" data-tilt>
+            <div class="result-meter">
+              <div>
+                <div class="card-kicker" style="margin-bottom: 2px;">Estimated Launch Readiness</div>
+                <strong id="cfg-grade" style="font-size: 1.2rem;">Grade F — High Exposure</strong>
+              </div>
+              <div id="cfg-score" style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--crimson);">
+                42 / 100
+              </div>
+            </div>
+
+            <p id="cfg-summary" style="margin: 0 0 14px; font-size: 0.92rem; color: var(--muted);"></p>
+
+            <div class="cmd-box" style="margin-bottom: 12px;">
+              <code class="cmd-text" id="cfg-cmd"></code>
+              <button class="copy-btn" id="copy-cfg-cmd" type="button">Copy</button>
+            </div>
+
+            <div class="meta-note" id="cfg-footer-note"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="features">
+        <div class="features-3">
+          <article class="tilt-card feat-card" data-tilt>
+            <div class="feat-num">01 · VAULT CLOAKING</div>
+            <h3>OS Keychain + Shadow Tokens</h3>
+            <p>
+              Keeps real credentials in your system keychain while writing non-secret <code>vs_cloak_*</code> tokens into <code>.env</code> for safer agent sessions.
+            </p>
+          </article>
+
+          <article class="tilt-card feat-card" data-tilt>
+            <div class="feat-num">02 · PRE-LAUNCH AUDIT</div>
+            <h3>0–100 Readiness Score</h3>
+            <p>
+              Scans frontends and APIs for exposed secrets, missing auth on routes, and unverified webhooks before you deploy.
+            </p>
+          </article>
+
+          <article class="tilt-card feat-card" data-tilt>
+            <div class="feat-num">03 · NATIVE MCP SERVER</div>
+            <h3>Inline Agent Guardrails</h3>
+            <p>
+              Run <code>vibeshield mcp</code> so AI coding assistants can audit changes and remediate high-risk flaws before wrapping up.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer__inner">
+      <div>vibeshield · Open Source · MIT License</div>
+      <div class="footer__links">
+        <a href="https://https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#journey">Cloak &amp; Audit</a>
+        <a href="#configurator">Risk Check</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const INSTALL_CMDS = {
+        uvx: "uvx --from git+https://https://github.com vibeshield scan",
+        pip: "pip install git+https://github.com && vibeshield init --cloak",
+        mcp: '{"mcpServers":{"vibeshield":{"command":"vibeshield","args":["mcp"]}}}'
+      };
+
+      const ENV_ENTRIES = [
+        {
+          key: "STRIPE_SECRET_KEY",
+          raw: "sk_example_placeholder_998877",
+          cloaked: "vs_cloak_8f9a2b4c1d7e3a6f",
+          secret: true
+        },
+        {
+          key: "SUPABASE_SERVICE_ROLE_KEY",
+          raw: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.live_99a8b7",
+          cloaked: "vs_cloak_3d7c1e9a5b2f8c4d",
+          secret: true
+        },
+        {
+          key: "NEXT_PUBLIC_APP_URL",
+          raw: "http://localhost:3000",
+          cloaked: "http://localhost:3000",
+          secret: false
+        }
+      ];
+
+      // Optional subtle Web Audio micro-SFX
+      let sfxEnabled = false;
+      let audioCtx = null;
+
+      function playTone(type) {
+        if (!sfxEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          if (type === "cloak") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          } else if (type === "alert") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(165, now + 0.08);
+            gain.gain.setValueAtTime(0.03, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          }
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (_) {
+          // Ignore audio errors when autoplay/context is restricted
+        }
+      }
+
+      const sfxToggle = document.getElementById("sfx-toggle");
+      sfxToggle.addEventListener("click", () => {
+        sfxEnabled = !sfxEnabled;
+        sfxToggle.classList.toggle("is-on", sfxEnabled);
+        sfxToggle.setAttribute("aria-pressed", String(sfxEnabled));
+        sfxToggle.innerHTML = sfxEnabled ? "<span>SFX: ON</span>" : "<span>SFX: OFF</span>";
+        if (sfxEnabled) playTone("click");
+      });
+
+      // Mascot state controller
+      const mascotSpeech = document.getElementById("mascot-speech");
+      const pawLeft = document.getElementById("mg-paw-left");
+      const pawRight = document.getElementById("mg-paw-right");
+      const pupilLeft = document.getElementById("mg-pupil-left");
+      const pupilRight = document.getElementById("mg-pupil-right");
+      const happyLeft = document.getElementById("mg-happy-left");
+      const happyRight = document.getElementById("mg-happy-right");
+      const eyeLeftPupilGroup = document.querySelector("#mg-eye-left #mg-pupil-left");
+      const eyeRightPupilGroup = document.querySelector("#mg-eye-right #mg-pupil-right");
+      const eyeLeftWhite = document.querySelector("#mg-eye-left circle:first-child");
+      const eyeRightWhite = document.querySelector("#mg-eye-right circle:first-child");
+      const alertBadge = document.getElementById("mg-alert");
+      const headGroup = document.getElementById("mg-head");
+
+      let isCloaked = false;
+      let isEnvHovered = false;
+      let isAlertHovered = false;
+      let isHappyHovered = false;
+      let happyTimer = null;
+
+      function syncMascotReaction() {
+        const coveringEyes = isCloaked || isEnvHovered;
+
+        pawLeft.setAttribute("transform", coveringEyes ? "translate(0, 2)" : "translate(0, 38)");
+        pawRight.setAttribute("transform", coveringEyes ? "translate(0, 2)" : "translate(0, 38)");
+
+        alertBadge.setAttribute("opacity", isAlertHovered && !coveringEyes ? "1" : "0");
+
+        const showHappy = isHappyHovered && !coveringEyes && !isAlertHovered;
+        happyLeft.setAttribute("opacity", showHappy ? "1" : "0");
+        happyRight.setAttribute("opacity", showHappy ? "1" : "0");
+        const eyeDisplay = showHappy ? "0" : "1";
+        eyeLeftWhite.setAttribute("opacity", eyeDisplay);
+        eyeRightWhite.setAttribute("opacity", eyeDisplay);
+        eyeLeftPupilGroup.setAttribute("opacity", eyeDisplay);
+        eyeRightPupilGroup.setAttribute("opacity", eyeDisplay);
+
+        mascotSpeech.classList.remove("is-visible", "is-cloak", "is-alert", "is-happy");
+        if (coveringEyes) {
+          mascotSpeech.textContent = "I can't see your secrets!";
+          mascotSpeech.classList.add("is-visible", "is-cloak");
+        } else if (isAlertHovered) {
+          mascotSpeech.textContent = "CRITICAL flaw spotted!";
+          mascotSpeech.classList.add("is-visible", "is-alert");
+        } else if (showHappy) {
+          mascotSpeech.textContent = "^ ^ Vault approved!";
+          mascotSpeech.classList.add("is-visible", "is-happy");
+        }
+      }
+
+      function triggerHappyMoment() {
+        isHappyHovered = true;
+        syncMascotReaction();
+        clearTimeout(happyTimer);
+        happyTimer = setTimeout(() => {
+          isHappyHovered = false;
+          syncMascotReaction();
+        }, 1200);
+      }
+
+      // Smooth 60fps cursor tracking (with touch fallback)
+      let targetX = window.innerWidth * 0.5;
+      let targetY = window.innerHeight * 0.3;
+      let currentX = targetX;
+      let currentY = targetY;
+      const svgEl = document.getElementById("vault-guard");
+
+      window.addEventListener("mousemove", (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) {
+          targetX = e.touches[0].clientX;
+          targetY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      function animateMascot() {
+        currentX += (targetX - currentX) * 0.14;
+        currentY += (targetY - currentY) * 0.14;
+
+        const rect = svgEl.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height * 0.52;
+
+        const dx = currentX - centerX;
+        const dy = currentY - centerY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = dx / dist;
+        const ny = dy / dist;
+
+        const pupilOffsetX = nx * 3.1;
+        const pupilOffsetY = ny * 2.4;
+
+        pupilLeft.setAttribute("cx", (52 + pupilOffsetX).toFixed(2));
+        pupilLeft.setAttribute("cy", (51 + pupilOffsetY).toFixed(2));
+        pupilRight.setAttribute("cx", (88 + pupilOffsetX).toFixed(2));
+        pupilRight.setAttribute("cy", (51 + pupilOffsetY).toFixed(2));
+
+        const headShiftX = nx * 2.2;
+        const headShiftY = ny * 1.4;
+        headGroup.setAttribute("transform", `translate(${headShiftX.toFixed(2)}, ${headShiftY.toFixed(2)})`);
+
+        requestAnimationFrame(animateMascot);
+      }
+      requestAnimationFrame(animateMascot);
+
+      // Install switcher + copy
+      const heroCmdEl = document.getElementById("hero-cmd");
+      const copyHeroBtn = document.getElementById("copy-hero-cmd");
+      const heroGhBtn = document.getElementById("hero-gh-btn");
+
+      document.querySelectorAll(".pill-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".pill-tab").forEach((t) => {
+            t.classList.remove("is-active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("is-active");
+          tab.setAttribute("aria-selected", "true");
+          const key = tab.getAttribute("data-cmd-key");
+          heroCmdEl.textContent = INSTALL_CMDS[key] || INSTALL_CMDS.uvx;
+          playTone("click");
+        });
+      });
+
+      function copyText(text, btnEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const prev = btnEl.textContent;
+        btnEl.textContent = "Copied!";
+        btnEl.classList.add("is-copied");
+        triggerHappyMoment();
+        playTone("click");
+        setTimeout(() => {
+          btnEl.textContent = prev;
+          btnEl.classList.remove("is-copied");
+        }, 1200);
+      }
+
+      copyHeroBtn.addEventListener("click", () => copyText(heroCmdEl.textContent, copyHeroBtn));
+
+      heroGhBtn.addEventListener("mouseenter", () => {
+        isHappyHovered = true;
+        syncMascotReaction();
+      });
+      heroGhBtn.addEventListener("mouseleave", () => {
+        isHappyHovered = false;
+        syncMascotReaction();
+      });
+      heroGhBtn.addEventListener("click", () => playTone("click"));
+
+      // .env Cloak Playground
+      const envLinesEl = document.getElementById("env-lines");
+      const cloakToggleBtn = document.getElementById("cloak-toggle");
+      const envStatusBadge = document.getElementById("env-status-badge");
+      const envPlayground = document.getElementById("env-playground");
+
+      function renderEnv() {
+        envLinesEl.innerHTML = ENV_ENTRIES.map((item) => {
+          let valClass = "env-val--safe";
+          let displayVal = item.raw;
+          if (item.secret) {
+            if (isCloaked) {
+              valClass = "env-val--cloaked";
+              displayVal = item.cloaked;
+            } else {
+              valClass = "env-val--raw";
+              displayVal = item.raw;
+            }
+          }
+          return `
+            <div class="env-line">
+              <span class="env-key">${item.key}</span>
+              <span class="${valClass}">${displayVal}</span>
+            </div>
+          `;
+        }).join("");
+
+        if (isCloaked) {
+          cloakToggleBtn.textContent = "Secrets Cloaked ✓";
+          cloakToggleBtn.classList.add("is-cloaked");
+          cloakToggleBtn.setAttribute("aria-pressed", "true");
+          envStatusBadge.textContent = "CLOAKED";
+          envStatusBadge.className = "badge-pass";
+        } else {
+          cloakToggleBtn.textContent = "Cloak Secrets";
+          cloakToggleBtn.classList.remove("is-cloaked");
+          cloakToggleBtn.setAttribute("aria-pressed", "false");
+          envStatusBadge.textContent = "UNCLOAKED";
+          envStatusBadge.className = "badge-crit";
+        }
+        syncMascotReaction();
+      }
+
+      cloakToggleBtn.addEventListener("click", () => {
+        isCloaked = !isCloaked;
+        playTone("cloak");
+        renderEnv();
+      });
+
+      envPlayground.addEventListener("mouseenter", () => {
+        isEnvHovered = true;
+        syncMascotReaction();
+      });
+      envPlayground.addEventListener("mouseleave", () => {
+        isEnvHovered = false;
+        syncMascotReaction();
+      });
+
+      renderEnv();
+
+      // 3-Tab Terminal + Simulate MCP Fix
+      const termOutputEl = document.getElementById("term-output");
+      const simulateFixBtn = document.getElementById("simulate-fix-btn");
+      let activeTermTab = "scan";
+      let isFixed = false;
+
+      function bindCriticalHover() {
+        termOutputEl.querySelectorAll(".finding-row.is-critical").forEach((row) => {
+          row.addEventListener("mouseenter", () => {
+            isAlertHovered = true;
+            syncMascotReaction();
+            playTone("alert");
+          });
+          row.addEventListener("mouseleave", () => {
+            isAlertHovered = false;
+            syncMascotReaction();
+          });
+        });
+      }
+
+      function renderTerminal() {
+        const score = isFixed ? 98 : 42;
+        const grade = isFixed ? "Grade A" : "Grade F";
+        const scoreClass = isFixed ? "is-good" : "is-bad";
+
+        if (activeTermTab === "scan") {
+          termOutputEl.innerHTML = `
+            <div style="margin-bottom: 10px;">
+              <span style="color:#94A3B8;">$</span> vibeshield scan<br/>
+              Launch Readiness Score: <span class="score-pill ${scoreClass}">${score}/100 (${grade})</span>
+            </div>
+            <div class="finding-row ${isFixed ? "" : "is-critical"}">
+              <span class="${isFixed ? "badge-pass" : "badge-crit"}">${isFixed ? "FIXED" : "CRITICAL"}</span>
+              <span>${isFixed ? "Cloaked secret in page.tsx:1 -> OS Keychain" : "Public secret leak in page.tsx:1"}</span>
+            </div>
+            <div class="finding-row ${isFixed ? "" : "is-critical"}">
+              <span class="${isFixed ? "badge-pass" : "badge-crit"}">${isFixed ? "FIXED" : "CRITICAL"}</span>
+              <span>${isFixed ? "Webhook signature verified in webhook.ts:7" : "Unverified webhook in webhook.ts:7"}</span>
+            </div>
+            <div class="finding-row">
+              <span class="${isFixed ? "badge-pass" : "badge-high"}">${isFixed ? "PATCHED" : "HIGH"}</span>
+              <span>${isFixed ? "Session guard added to api/users/route.ts:1" : "Missing route auth in api/users/route.ts:1"}</span>
+            </div>
+          `;
+        } else if (activeTermTab === "cloak") {
+          termOutputEl.innerHTML = `
+            <div style="margin-bottom: 8px;">
+              <span style="color:#94A3B8;">$</span> vibeshield init --cloak
+            </div>
+            <div><span class="badge-pass">VAULT</span> Stored STRIPE_SECRET_KEY in OS Keychain</div>
+            <div><span class="badge-pass">VAULT</span> Stored SUPABASE_SERVICE_ROLE_KEY in OS Keychain</div>
+            <div><span class="badge-pass">.ENV</span> Wrote vs_cloak_* shadow tokens to disk</div>
+            <div style="margin-top: 8px; color: #94A3B8;">Coding assistants see non-sensitive shadow tokens.</div>
+          `;
+        } else {
+          termOutputEl.innerHTML = `
+            <div style="margin-bottom: 8px;">
+              <span style="color:#94A3B8;">$</span> vibeshield mcp
+            </div>
+            <div><span class="badge-pass">MCP</span> Listening on stdio · tool: audit_and_remediate</div>
+            <div><span class="badge-pass">HOOK</span> Pre-finish check active on modified files</div>
+            <div style="margin-top: 8px; color: ${isFixed ? "#6EE7B7" : "#FCD34D"};">
+              Status: ${isFixed ? "All high-risk findings resolved (98/100)" : "2 CRITICAL & 1 HIGH pending remediation"}
+            </div>
+          `;
+        }
+        bindCriticalHover();
+      }
+
+      document.querySelectorAll(".term-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".term-tab").forEach((t) => {
+            t.classList.remove("is-active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("is-active");
+          tab.setAttribute("aria-selected", "true");
+          activeTermTab = tab.getAttribute("data-term-tab");
+          playTone("click");
+          renderTerminal();
+        });
+      });
+
+      simulateFixBtn.addEventListener("click", () => {
+        isFixed = !isFixed;
+        if (isFixed) {
+          isCloaked = true;
+          renderEnv();
+          triggerHappyMoment();
+          simulateFixBtn.textContent = "Reset Audit (42/100)";
+        } else {
+          simulateFixBtn.textContent = "Simulate MCP Fix →";
+        }
+        playTone("click");
+        renderTerminal();
+      });
+
+      renderTerminal();
+
+      // Scroll-driven storytelling + progress rail
+      const railBar = document.getElementById("scroll-rail-bar");
+      const storySteps = Array.from(document.querySelectorAll(".story-step"));
+      const stagePills = Array.from(document.querySelectorAll(".stage-pill"));
+
+      function setActiveStage(index) {
+        storySteps.forEach((step, i) => {
+          step.classList.toggle("is-active", i === index);
+        });
+        stagePills.forEach((pill, i) => {
+          pill.classList.toggle("is-active", i === index);
+        });
+      }
+
+      stagePills.forEach((pill, idx) => {
+        pill.addEventListener("click", () => {
+          setActiveStage(idx);
+          storySteps[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+          playTone("click");
+        });
+      });
+
+      storySteps.forEach((step, idx) => {
+        step.addEventListener("click", () => {
+          setActiveStage(idx);
+          playTone("click");
+        });
+      });
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const idx = Number(entry.target.getAttribute("data-stage"));
+                if (!Number.isNaN(idx)) setActiveStage(idx);
+              }
+            });
+          },
+          { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
+        );
+        storySteps.forEach((step) => observer.observe(step));
+      }
+
+      window.addEventListener("scroll", () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        railBar.style.width = pct.toFixed(1) + "%";
+      }, { passive: true });
+
+      // Text scramble reaction on hover & section reveal
+      const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@*";
+
+      function scrambleElement(el) {
+        const finalText = el.getAttribute("data-scramble") || el.textContent;
+        let frame = 0;
+        const totalFrames = 14;
+        clearInterval(el._scrambleTimer);
+        el._scrambleTimer = setInterval(() => {
+          frame++;
+          const progress = frame / totalFrames;
+          const out = finalText
+            .split("")
+            .map((ch, i) => {
+              if (ch === " ") return " ";
+              if (i / finalText.length < progress) return finalText[i];
+              return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+            })
+            .join("");
+          el.textContent = out;
+          if (frame >= totalFrames) {
+            clearInterval(el._scrambleTimer);
+            el.textContent = finalText;
+          }
+        }, 22);
+      }
+
+      document.querySelectorAll("[data-scramble]").forEach((el) => {
+        el.addEventListener("mouseenter", () => scrambleElement(el));
+      });
+
+      // Subtle 3D card tilt + light shine
+      document.querySelectorAll("[data-tilt]").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const rotY = (px - 0.5) * 6;
+          const rotX = (0.5 - py) * 6;
+          card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+          card.style.setProperty("--shine-x", `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty("--shine-y", `${(py * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+
+      // Live Risk & Setup Configurator
+      let selectedStack = "Next.js + API Routes";
+      let selectedAgent = "Cursor / Windsurf";
+      const cfgScoreEl = document.getElementById("cfg-score");
+      const cfgGradeEl = document.getElementById("cfg-grade");
+      const cfgSummaryEl = document.getElementById("cfg-summary");
+      const cfgCmdEl = document.getElementById("cfg-cmd");
+      const cfgNoteEl = document.getElementById("cfg-footer-note");
+      const copyCfgBtn = document.getElementById("copy-cfg-cmd");
+
+      function updateConfigurator() {
+        const checked = Array.from(document.querySelectorAll("#habit-checks input:checked")).map((c) => c.value);
+        let penalty = 0;
+        if (checked.includes("plaintext_env")) penalty += 26;
+        if (checked.includes("no_webhook_sig")) penalty += 18;
+        if (checked.includes("unprotected_routes")) penalty += 14;
+
+        const score = Math.max(24, 100 - penalty);
+        cfgScoreEl.textContent = `${score} / 100`;
+
+        if (score >= 85) {
+          cfgScoreEl.style.color = "var(--emerald)";
+          cfgGradeEl.textContent = "Grade A — Solid Baseline";
+        } else if (score >= 60) {
+          cfgScoreEl.style.color = "var(--amber)";
+          cfgGradeEl.textContent = "Grade C — Needs Hardening";
+        } else {
+          cfgScoreEl.style.color = "var(--crimson)";
+          cfgGradeEl.textContent = "Grade F — High Exposure";
+        }
+
+        cfgSummaryEl.textContent = `For ${selectedStack} with ${selectedAgent}: cloak live credentials first, then run a pre-launch audit before pushing.`;
+        cfgCmdEl.textContent = `vibeshield init --cloak && vibeshield scan`;
+        cfgNoteEl.textContent = `Tip: Add vibeshield mcp to ${selectedAgent} so fixes run inline before tasks finish.`;
+      }
+
+      document.querySelectorAll("#stack-chips .chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#stack-chips .chip-btn").forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          selectedStack = btn.getAttribute("data-stack");
+          playTone("click");
+          updateConfigurator();
+        });
+      });
+
+      document.querySelectorAll("#agent-chips .chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#agent-chips .chip-btn").forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          selectedAgent = btn.getAttribute("data-agent");
+          playTone("click");
+          updateConfigurator();
+        });
+      });
+
+      document.querySelectorAll("#habit-checks input").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          playTone("click");
+          updateConfigurator();
+        });
+      });
+
+      copyCfgBtn.addEventListener("click", () => copyText(cfgCmdEl.textContent, copyCfgBtn));
+
+      updateConfigurator();
+    })();
+  </script>
 </body>
 </html>

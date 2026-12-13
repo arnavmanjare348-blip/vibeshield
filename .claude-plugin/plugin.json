@@ -1,0 +1,23 @@
+{
+  "name": "vibeshield",
+  "version": "0.1.0",
+  "description": "Cloak .env secrets in OS Keychain and audit vibe-coded apps in 1 command (CLI + MCP + Skill).",
+  "author": {
+    "name": "arnavmanjare348-blip"
+  },
+  "repository": "https://github.com/arnavmanjare348-blip/vibeshield",
+  "skills": [
+    "./skills/vibeshield"
+  ],
+  "mcpServers": {
+    "vibeshield": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/arnavmanjare348-blip/vibeshield.git",
+        "vibeshield",
+        "mcp"
+      ]
+    }
+  }
+}

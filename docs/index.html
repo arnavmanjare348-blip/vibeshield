@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vibeshield — Protect Secrets &amp; Audit AI-Generated Code</title>
+  <meta name="description" content="Cloak .env secrets from AI coding tools and scan apps for security flaws in one CLI and MCP command." />
+  <link rel="canonical" href="https://arnavmanjare348-blip.github.io/vibeshield/" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"vibeshield","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <style>
+    :root { --bg: #070b14; --card: #0f172a; --border: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --accent-glow: rgba(16,185,129,0.2); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #0f1e2e 0%, var(--bg) 55%); color: var(--text); line-height: 1.6; padding: 40px 20px 80px; }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 64px; }
+    .logo { font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.75rem; background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(16,185,129,0.4); padding: 3px 10px; border-radius: 999px; }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 18px; }
+    h1 span { color: var(--accent); }
+    .lead { color: var(--muted); font-size: 1.15rem; max-width: 640px; margin-bottom: 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
+    .btn { padding: 12px 22px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.95rem; transition: 0.2s; }
+    .btn-primary { background: var(--accent); color: #042f2e; box-shadow: 0 0 24px var(--accent-glow); }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .terminal { background: #030712; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 56px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .term-bar { background: #0f172a; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .copy-btn { background: #1e293b; color: var(--text); border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; }
+    .copy-btn:hover { background: #334155; }
+    pre { padding: 20px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; overflow-x: auto; color: #e2e8f0; }
+    .cmd { color: var(--accent); }
+    .dim { color: #64748b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="logo">🛡 vibeshield <span class="badge">CLI + MCP</span></div>
+      <a class="btn btn-secondary" href="https://github.com">GitHub Repo</a>
+    </nav>
+
+    <h1>Let AI build your app.<br /><span>Not steal your secrets.</span></h1>
+    <p class="lead">Keep real <code>.env</code> credentials out of AI agent context and audit web apps for common security gaps in a single command.</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com">Get Started</a>
+      <a class="btn btn-secondary" href="https://github.com">Star on GitHub</a>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>Quickstart</span>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('uvx --from git+https://github.com vibeshield scan --fix-prompts');this.textContent='Copied!'">Copy</button>
+      </div>
+      <pre><span class="dim"># Run instantly with uvx (zero setup)</span>
+<span class="cmd">$</span> uvx --from git+https://github.com vibeshield --help
+
+<span class="dim"># Cloak .env keys &amp; scan your app</span>
+<span class="cmd">$</span> vibeshield init &amp;&amp; vibeshield cloak
+<span class="cmd">$</span> vibeshield scan --fix-prompts</pre>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Secret Cloaking</h3>
+        <p>Stores real keys in your OS Keychain or encrypted vault and writes deterministic shadow tokens into <code>.env</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Pre-Launch Audit</h3>
+        <p>Checks Next.js, FastAPI, Express, and Stripe projects for exposed keys, missing auth, and unverified webhooks.</p>
+      </div>
+      <div class="card">
+        <h3>Native MCP Server</h3>
+        <p>Run <code>vibeshield mcp</code> so Claude Code, Cursor, or OpenCode can self-audit before wrapping up a task.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+[
+{
+"day": 1,
+"posted": false,
+"main": "I scanned a "ready-to-ship" vibe-coded app with vibeshield.\n\nScore: 0/100 (Grade F) 💀\n\n22 flaws caught in 2 seconds—leaked secrets, unverified Stripe webhooks & open API routes.\n\n100% local-first CLI + MCP shield for Cursor & Claude Code.\n\nWhat score does your repo get? 👇",
+"reply": "Install & scan your repo locally in 1 line:\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh\n\nGitHub repo & MCP config:\nhttps://github.com/arnavmanjare348-blip/vibeshield"
+},
+{
+"day": 2,
+"posted": false,
+"main": "Your AI coding agent reads everything on disk—including live Stripe & Supabase keys sitting in .env.\n\nWith vibeshield cloak:\n• Real keys move into OS Keychain\n• .env gets rewritten with fake vs_cloak_* tokens\n• vibeshield run injects real keys at runtime & redacts logs\n\nHow are you protecting .env keys right now?",
+"reply": "Try VibeShield locally in 1 command (zero cloud upload):\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh\n\nFull source & threat model:\nhttps://github.com/arnavmanjare348-blip/vibeshield"
+},
+{
+"day": 3,
+"posted": false,
+"main": "3 security bugs AI coding agents love to ship in Next.js & FastAPI apps:\n\n1. Webhook endpoints that parse JSON without verifying Stripe signatures\n2. /api/* routes missing auth middleware\n3. Secret keys prefixed with NEXT_PUBLIC_*\n\nvibeshield catches all 3 with AST + regex checks in <2 seconds.",
+"reply": "Audit your codebase before launch in 1 line:\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh\n\nGitHub:\nhttps://github.com/arnavmanjare348-blip/vibeshield"
+},
+{
+"day": 4,
+"posted": false,
+"main": "You can now let Cursor or Claude Code security-audit its own code before finishing a task.\n\nRun vibeshield mcp to expose two local tools:\n• vibeshield_scan → flags critical auth & secret flaws\n• vibeshield_cloak_status → verifies .env keys are cloaked\n\nZero cloud upload. MIT licensed.",
+"reply": "Setup instructions for Cursor, Claude Code & OpenCode:\nhttps://github.com/arnavmanjare348-blip/vibeshield\n\n1-line install:\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh"
+},
+{
+"day": 5,
+"posted": false,
+"main": "Even if you cloak your .env file, running npm run dev or uvicorn can still print secrets into stdout/stderr logs where coding agents read them.\n\nvibeshield run -- npm run dev injects real secrets from OS Keychain into the process and redacts them live from terminal output.",
+"reply": "Grab the CLI on GitHub:\nhttps://github.com/arnavmanjare348-blip/vibeshield\n\nInstall in 1 line:\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh"
+},
+{
+"day": 6,
+"posted": false,
+"main": "Don't want to install anything yet? Test your vibe-code security posture directly in your browser.\n\nBuilt an interactive .env cloaking playground + stack risk configurator for Next.js, FastAPI, Node, Cursor & Claude Code.\n\nLink in the first reply 👇",
+"reply": "Try the interactive browser playground & risk check:\nhttps://arnavmanjare348-blip.github.io/vibeshield/\n\nCLI + MCP source code:\nhttps://github.com/arnavmanjare348-blip/vibeshield"
+},
+{
+"day": 7,
+"posted": false,
+"main": "If you ship AI-assisted code, treat security like linting:\n\n1. vibeshield init --cloak (lock .env in OS Keychain)\n2. vibeshield scan --fix-prompts --copy (audit + copy AI fix prompt)\n3. Push with a 95+ Launch Readiness Score\n\nOpen-source & 100% local. Repo in reply 👇",
+"reply": "Star or contribute on GitHub:\nhttps://github.com/arnavmanjare348-blip/vibeshield\n\n1-line install:\ncurl -fsSL https://raw.githubusercontent.com/arnavmanjare348-blip/vibeshield/main/install.sh | sh"
+}
+]
